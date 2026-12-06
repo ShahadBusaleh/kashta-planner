@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قائمة الطلعة</title>
+<title>عزبة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@600;700&display=swap">
 <style>
@@ -40,7 +40,7 @@ button:disabled{opacity:.5;cursor:default}
 
 <!-- ===== new outing ===== -->
 <section id="newView" class="hidden">
-  <h1 style="font-size:clamp(28px,5vw,42px)">قائمة الطلعة</h1>
+  <h1 style="font-size:clamp(28px,5vw,42px)">عزبة</h1>
   <p class="muted">اختاري نوع الطلعة وعددكم، وتطلع لكم قائمة المتطلبات والميزانية. بعدها ترسلين الرابط للمنظمين.</p>
   <form id="newForm" novalidate>
     <div class="card">
@@ -310,7 +310,7 @@ const partsText=G=>['رجال','نساء','احتياط','مشترك'].filter(k=
 let GROUPS=[];
 function render(){
   $('outView').classList.remove('hidden');
-  document.title=O.name+' · قائمة الطلعة';
+  document.title=O.name+' · عزبة';
   const p=O.params||{};
   $('o_name').textContent=O.name;
   $('o_sub').textContent='شاليه · رجال '+((p.men||0)+(p.boys||0))+' · نساء وأطفال '+((p.women||0)+(p.helpers||0)+(p.kids||0));
