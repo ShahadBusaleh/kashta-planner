@@ -206,6 +206,8 @@ function buildItems(p){
     const trays=Math.max(Math.ceil(S.adults/5),Math.ceil(S.kids/3));totalTrays+=trays;
     const k=x=>x+'_'+S.s;
     add(k('trays'),S.s,'أكل','صواني رز',trays,'صينية',p.tray);
+    // صينية لكل قسم للضيوف المفاجئين
+    add(k('extra'),S.s,'أكل','صينية للضيوف المفاجئين',1,'صينية',p.tray);totalTrays+=1;
     add(k('water'),S.s,'مشروبات','ماء ٢٠٠ مل',Math.ceil(heads*3/p.wsize),'كرتون '+p.wsize,p.wprice);
     add(k('pepsi'),S.s,'مشروبات','مشروبات غازية',Math.ceil(heads/p.psize),'كرتون '+p.psize,p.pprice);
     // كيس الثلج يكفي ٥٠ كوب، والثلج اختياري فنحسب نص الحضور
@@ -214,15 +216,16 @@ function buildItems(p){
     add(k('tea'),S.s,'مشروبات','شاي وحليب',1,'تجهيز من البيت',0,'have');
     add(k('dessert'),S.s,'ضيافة','بكج حلا',1,'بكج',150);
     add(k('grape'),S.s,'ضيافة','ورق عنب',1,'صحن ٥٠ حبة',75);
-    // المكسرات ١٥ جرام للشخص، والحب الشمسي ٢٠ جرام للكبار بس، والعبوة ٢٥٠ جرام
-    add(k('nuts'),S.s,'ضيافة','مكسرات مخلوطة',Math.ceil(heads*15/250),'ربع كيلو',22);
-    add(k('seeds'),S.s,'ضيافة','حب شمسي أسود',Math.max(1,Math.ceil(S.adults*20/250)),'ربع كيلو',22);
+    // تنباع بالكيلو (٨٨ ريال، يعني ٢٢ للربع). المكسرات ١٥ جرام للشخص، والحب ٢٠ جرام للكبار بس، مقربة لأقرب ربع كيلو
+    add(k('nuts'),S.s,'ضيافة','مكسرات مخلوطة',Math.ceil(heads*15/250)/4,'كيلو',88);
+    add(k('seeds'),S.s,'ضيافة','حب شمسي أسود',Math.max(1,Math.ceil(S.adults*20/250))/4,'كيلو',88);
     if(p.fruit)add(k('fruit'),S.s,'ضيافة','فواكه',1,'سلة',100);
     // باكت الأكواب ١٠٠ حبة: ٣ أكواب ورق للشخص (قهوة وشاي)، وكاسة بلاستيك وحدة
     add(k('papercups'),S.s,'مستلزمات','أكواب ورق',Math.ceil(heads*3/100),'باكت ١٠٠',AB);
     add(k('plasticcups'),S.s,'مستلزمات','كاسات بلاستيك',Math.ceil(heads/100),'باكت ١٠٠',AB);
-    add(k('plates'),S.s,'مستلزمات','صحون',Math.ceil(heads/25),'باكت',AB);
-    add(k('spoons'),S.s,'مستلزمات','ملاعق',Math.ceil(heads/25),'باكت',AB);
+    // باكت الصحون والملاعق ٥٠ حبة، حبة لكل شخص
+    add(k('plates'),S.s,'مستلزمات','صحون',Math.ceil(heads/50),'باكت ٥٠',AB);
+    add(k('spoons'),S.s,'مستلزمات','ملاعق',Math.ceil(heads/50),'باكت ٥٠',AB);
     // الرول فيه ٥٠ سفرة، سفرة لكل صينية
     add(k('sufra'),S.s,'مستلزمات','سفرة بلاستيك',Math.ceil(trays/50),'رول ٥٠',AB);
     add(k('sticks'),S.s,'مستلزمات','أعواد خشب للتحريك',1,'باكت',AB);
@@ -233,6 +236,7 @@ function buildItems(p){
   }
   // مناديل الذهبي: ١٠ علب × ٢٠٠ ورقة بـ ٢٤ ريال، تتقسم بين القسمين. نحسب ١٠ أوراق للشخص
   add('napkins','all','مستلزمات','مناديل (الذهبي)',Math.max(1,Math.ceil(totalHeads*10/2000)),'بكج ١٠ علب',24);
+  add('spare','all','أكل','صينية احتياط',1,'صينية',p.tray);totalTrays+=1;
   add('dates','all','ضيافة','تمر (أشرطة)',Math.ceil(totalTrays*4/100),'كرتون ١٠٠ شريط',41.4);
   if(p.grill){add('charcoal','all','شوي','فحم طبيعي',1,'كيس ٥ كجم',45);add('lighter','all','شوي','ولاعة',1,'حبة',AB);}
   add('fridge','all','المكان','ثلاجة',1,'',0,'venue');
