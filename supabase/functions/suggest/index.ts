@@ -20,7 +20,7 @@ status: buy للي ينشرى عادة (حفاضات، مناديل مبللة،
 async function gemini(prompt: string): Promise<string> {
   const key = Deno.env.get('GEMINI_API_KEY');
   if (!key) throw new Error('no_gemini_key');
-  const model = Deno.env.get('GEMINI_MODEL') ?? 'gemini-flash-latest';
+  const model = Deno.env.get('GEMINI_MODEL') ?? 'gemini-flash-lite-latest';
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -29,7 +29,8 @@ async function gemini(prompt: string): Promise<string> {
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       generationConfig: { responseMimeType: 'application/json', temperature: 0.4 },
     }),
-    signal: AbortSignal.timeout(20000),
+    // a slow Gemini answer falls back to Groq instead of keeping the organizer waiting
+    signal: AbortSignal.timeout(12000),
   });
   if (!r.ok) throw new Error(`gemini_${r.status}: ${(await r.text()).slice(0, 200)}`);
   const d = await r.json();
