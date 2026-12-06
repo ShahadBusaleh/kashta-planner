@@ -208,7 +208,8 @@ function buildItems(p){
     add(k('trays'),S.s,'أكل','صواني رز',trays,'صينية',p.tray);
     add(k('water'),S.s,'مشروبات','ماء ١٥٠ مل',Math.ceil(heads*3/p.wsize),'كرتون',p.wprice);
     add(k('pepsi'),S.s,'مشروبات','بيبسي ١٥٠ مل',Math.ceil(heads/p.psize),'كرتون',p.pprice);
-    add(k('ice'),S.s,'مشروبات','ثلج',Math.ceil(heads/10),'كيس',2);
+    // كيس الثلج يكفي ٥٠ كوب، والثلج اختياري فنحسب نص الحضور
+    add(k('ice'),S.s,'مشروبات','ثلج',Math.max(1,Math.ceil(heads*0.5/50)),'كيس',2);
     add(k('coffee'),S.s,'مشروبات','قهوة عربية',1,'تجهيز من البيت',0,'have');
     add(k('tea'),S.s,'مشروبات','شاي وحليب',1,'تجهيز من البيت',0,'have');
     add(k('dessert'),S.s,'ضيافة','بكج حلا',1,'بكج',150);
@@ -216,12 +217,14 @@ function buildItems(p){
     add(k('nuts'),S.s,'ضيافة','مكسرات مخلوطة',Math.ceil(heads/40),'ربع كيلو',22);
     add(k('seeds'),S.s,'ضيافة','حب شمسي أسود',Math.ceil(heads/40),'ربع كيلو',22);
     if(p.fruit)add(k('fruit'),S.s,'ضيافة','فواكه',1,'سلة',100);
-    add(k('papercups'),S.s,'مستلزمات','أكواب ورق',Math.ceil(heads/25),'باكت',AB);
-    add(k('plasticcups'),S.s,'مستلزمات','كاسات بلاستيك',Math.ceil(heads/25),'باكت',AB);
+    // باكت الأكواب ١٠٠ حبة: ٣ أكواب ورق للشخص (قهوة وشاي)، وكاسة بلاستيك وحدة
+    add(k('papercups'),S.s,'مستلزمات','أكواب ورق',Math.ceil(heads*3/100),'باكت ١٠٠',AB);
+    add(k('plasticcups'),S.s,'مستلزمات','كاسات بلاستيك',Math.ceil(heads/100),'باكت ١٠٠',AB);
     add(k('plates'),S.s,'مستلزمات','صحون',Math.ceil(heads/25),'باكت',AB);
     add(k('spoons'),S.s,'مستلزمات','ملاعق',Math.ceil(heads/25),'باكت',AB);
     add(k('napkins'),S.s,'مستلزمات','مناديل',Math.ceil(heads/40),'باكت',AB);
-    add(k('sufra'),S.s,'مستلزمات','سفرة بلاستيك',Math.ceil(trays/4),'رول',AB);
+    // الرول فيه ٥٠ سفرة، سفرة لكل صينية
+    add(k('sufra'),S.s,'مستلزمات','سفرة بلاستيك',Math.ceil(trays/50),'رول ٥٠',AB);
     add(k('sticks'),S.s,'مستلزمات','أعواد خشب للتحريك',1,'باكت',AB);
     add(k('sugar'),S.s,'مستلزمات','سكر تقديم',1,'باكت',AB);
     add(k('bags'),S.s,'مستلزمات','أكياس زبالة كبيرة',1,'باكت',AB);
@@ -389,7 +392,7 @@ function renderSug(){
 }
 $('aiList').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;const s=suggestions[+b.dataset.i];
-  if(b.dataset.a==='ok'){b.disabled=true;try{await rpc('add_items',{p_token:token,p_pin:pin,p_items:[{section:s.section,cat:s.cat,name:s.name,qty:s.qty,unit:s.unit,price:s.price,status:'buy',source:'ai',sort:800}]});await load(true)}catch(err){$('aiMsg').textContent=errText(err);return}}
+  if(b.dataset.a==='ok'){b.disabled=true;try{await rpc('add_items',{p_token:token,p_pin:pin,p_items:[{section:s.section,cat:s.cat,name:s.name,qty:s.qty,unit:s.unit,price:s.price,status:s.status==='have'?'have':'buy',source:'ai',sort:800}]});await load(true)}catch(err){$('aiMsg').textContent=errText(err);return}}
   suggestions=suggestions.filter(x=>x!==s);renderSug();
 });
 
