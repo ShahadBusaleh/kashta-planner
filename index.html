@@ -376,12 +376,12 @@ $('copyBtn').addEventListener('click',async()=>{
 
 /* pin */
 $('lockBtn').addEventListener('click',()=>{if(editable()){pin=null;try{sessionStorage.removeItem('pin_'+token)}catch(e){}render();return}$('pinIn').value='';$('pinMsg').textContent='';$('pinDlg').showModal();$('pinIn').focus()});
-$('pinCancel').addEventListener('click',()=>$('pinDlg').close());
+$('pinCancel').addEventListener('click',()=>{pendingAdd=null;$('pinDlg').close()});
 $('pinForm').addEventListener('submit',async e=>{
   e.preventDefault();const v=$('pinIn').value.trim();
   if(!/^\d{4}$/.test(v)){$('pinMsg').textContent=ERR.pin_format;return}
   $('pinOk').disabled=true;
-  try{const ok=await rpc('verify_pin',{p_token:token,p_pin:v});if(ok){pin=v;savePin(token,v);$('pinDlg').close();render()}else $('pinMsg').textContent=ERR.bad_pin}
+  try{const ok=await rpc('verify_pin',{p_token:token,p_pin:v});if(ok){pin=v;savePin(token,v);$('pinDlg').close();render();if(pendingAdd){const f=pendingAdd;pendingAdd=null;f()}}else $('pinMsg').textContent=ERR.bad_pin}
   catch(err){$('pinMsg').textContent=errText(err)}
   $('pinOk').disabled=false;
 });
@@ -424,13 +424,23 @@ $('aiBtn').addEventListener('click',async()=>{
   $('aiBtn').disabled=false;renderSug();
 });
 function renderSug(){
-  $('aiList').innerHTML=suggestions.map((s,i)=>'<div class="sug"><div><b>'+esc(s.name)+'</b> <span class="tag">'+secName[s.section]+'</span><div class="meta muted">'+esc(s.qty)+' '+esc(s.unit)+(s.reason?' · '+esc(s.reason):'')+'</div></div><div class="row">'+(editable()?'<button class="sm" data-i="'+i+'" data-a="ok">أضف</button>':'')+'<button class="sm ghost" data-i="'+i+'" data-a="no">تجاهل</button></div></div>').join('')+
-    (suggestions.length&&!editable()?'<p class="muted">افتحي التعديل عشان تضيفين الاقتراحات.</p>':'');
+  $('aiList').innerHTML=suggestions.map((s,i)=>'<div class="sug"><div><b>'+esc(s.name)+'</b> <span class="tag">'+secName[s.section]+'</span>'+(s.status==='have'?'<span class="tag">عندنا</span>':'')+'<div class="meta muted">'+esc(s.qty)+' '+esc(s.unit)+(s.reason?' · '+esc(s.reason):'')+'</div></div><div class="row"><button class="sm" data-i="'+i+'" data-a="ok">أضف</button><button class="sm ghost" data-i="'+i+'" data-a="no">تجاهل</button></div></div>').join('')+
+    (suggestions.length>1?'<div class="row" style="margin-top:12px"><button data-a="all">أضف الكل ('+suggestions.length+')</button></div>':'');
 }
-$('aiList').addEventListener('click',async e=>{
-  const b=e.target.closest('button[data-a]');if(!b)return;const s=suggestions[+b.dataset.i];
-  if(b.dataset.a==='ok'){b.disabled=true;try{await rpc('add_items',{p_token:token,p_pin:pin,p_items:[{section:s.section,cat:s.cat,name:s.name,qty:s.qty,unit:s.unit,price:s.price,status:s.status==='have'?'have':'buy',source:'ai',sort:800}]});await load(true)}catch(err){$('aiMsg').textContent=errText(err);return}}
-  suggestions=suggestions.filter(x=>x!==s);renderSug();
+const toItem=s=>({section:s.section,cat:s.cat,name:s.name,qty:s.qty,unit:s.unit,price:s.price,status:s.status==='have'?'have':'buy',source:'ai',sort:800});
+// الإضافة تحتاج الرقم السري: لو التعديل مقفول نطلبه أول وبعدها نكمل الإضافة
+let pendingAdd=null;
+function needPin(fn){if(editable())return fn();pendingAdd=fn;$('pinIn').value='';$('pinMsg').textContent='اكتبي رقم المنظمين عشان تنضاف البنود.';$('pinDlg').showModal();$('pinIn').focus()}
+async function addSug(list){
+  try{await rpc('add_items',{p_token:token,p_pin:pin,p_items:list.map(toItem)});suggestions=suggestions.filter(x=>!list.includes(x));renderSug();alertMsg('aiMsg','انضافت للقائمة.');await load(true)}
+  catch(err){$('aiMsg').textContent=errText(err)}
+}
+$('aiList').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  if(b.dataset.a==='all'){const list=[...suggestions];needPin(()=>addSug(list));return}
+  const s=suggestions[+b.dataset.i];if(!s)return;
+  if(b.dataset.a==='ok')needPin(()=>addSug([s]));
+  else{suggestions=suggestions.filter(x=>x!==s);renderSug()}
 });
 
 /* boot */
