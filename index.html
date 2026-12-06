@@ -52,13 +52,14 @@ button:disabled{opacity:.5;cursor:default}
     </div>
     <div class="card">
       <h3>الحضور</h3>
-      <p class="muted">الأولاد فوق ١٠ سنين مع الرجال. الأطفال والمساعدات مع النساء.</p>
+      <p class="muted">اللي عمره ١٠ وفوق ينحسب كبير: الأولاد مع الرجال، والبنات مع النساء. الأطفال والعاملات مع النساء. تحت ٥ سنين ما ينحسبون في الأكل.</p>
       <div class="grid">
         <label>رجال<input id="f_men" type="number" min="0" value="0"></label>
         <label>أولاد فوق ١٠<input id="f_boys" type="number" min="0" value="0"></label>
         <label>نساء<input id="f_women" type="number" min="0" value="0"></label>
         <label>مساعدات<input id="f_helpers" type="number" min="0" value="0"></label>
-        <label>أطفال<input id="f_kids" type="number" min="0" value="0"></label>
+        <label>أطفال من ٥ لـ ٩<input id="f_kids" type="number" min="0" value="0"></label>
+        <label>أطفال تحت ٥<input id="f_toddlers" type="number" min="0" value="0"></label>
       </div>
     </div>
     <div class="card">
@@ -194,7 +195,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <label>أولاد من ١٠ سنين وفوق<input id="r_boys" type="number" min="0" max="60" value="0"></label>
       <label>نساء وبنات من ١٠ سنين وفوق<input id="r_women" type="number" min="0" max="60" value="0"></label>
       <label>عاملات<input id="r_helpers" type="number" min="0" max="60" value="0"></label>
-      <label>أطفال تحت ١٠ سنين<input id="r_kids" type="number" min="0" max="60" value="0"></label>
+      <label>أطفال من ٥ لـ ٩ سنين<input id="r_kids" type="number" min="0" max="60" value="0"></label>
+      <label>أطفال تحت ٥ سنين<input id="r_toddlers" type="number" min="0" max="60" value="0"></label>
     </div>
     <div class="row" style="margin-top:14px"><button type="submit" id="r_btn">أكّد الحضور</button><span class="msg" id="r_msg" role="status"></span></div>
   </form>
@@ -284,7 +286,7 @@ function buildItems(p){
   add('chargers','all','طوارئ','شواحن وتوصيلة كهرباء',1,'',0,'have');
   return out;
 }
-const FIELDS=[['men','رجال'],['boys','أولاد فوق ١٠'],['women','نساء'],['helpers','مساعدات'],['kids','أطفال'],['tray','سعر الصينية'],['wsize','حبات كرتون الماء'],['wprice','سعر كرتون الماء'],['psize','حبات كرتون الغازيات'],['pprice','سعر كرتون الغازيات'],['hospM','حلا وورق عنب للرجال'],['hospW','حلا وورق عنب للنساء'],['rent','إيجار الشاليه'],['payers','عدد الدافعين']];
+const FIELDS=[['men','رجال'],['boys','أولاد فوق ١٠'],['women','نساء'],['helpers','مساعدات'],['kids','أطفال ٥ لـ ٩'],['toddlers','أطفال تحت ٥'],['tray','سعر الصينية'],['wsize','حبات كرتون الماء'],['wprice','سعر كرتون الماء'],['psize','حبات كرتون الغازيات'],['pprice','سعر كرتون الغازيات'],['hospM','حلا وورق عنب للرجال'],['hospW','حلا وورق عنب للنساء'],['rent','إيجار الشاليه'],['payers','عدد الدافعين']];
 function validParams(p){
   if(p.men+p.boys+p.women+p.helpers+p.kids<1)return 'اكتبي عدد الحضور.';
   if(!(p.tray>0))return 'اكتبي سعر صينية الرز.';
@@ -296,7 +298,7 @@ function validParams(p){
 /* ---------- new outing ---------- */
 $('newForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const p={men:num('f_men'),boys:num('f_boys'),women:num('f_women'),helpers:num('f_helpers'),kids:num('f_kids'),tray:num('f_tray'),wsize:num('f_wsize'),wprice:num('f_wprice'),psize:num('f_psize'),pprice:num('f_pprice'),hospM:num('f_hospM'),hospW:num('f_hospW'),rent:num('f_rent'),payers:Math.max(1,num('f_payers',1)),fruit:$('f_fruit').checked,grill:$('f_grill').checked};
+  const p={men:num('f_men'),boys:num('f_boys'),women:num('f_women'),helpers:num('f_helpers'),kids:num('f_kids'),toddlers:num('f_toddlers'),tray:num('f_tray'),wsize:num('f_wsize'),wprice:num('f_wprice'),psize:num('f_psize'),pprice:num('f_pprice'),hospM:num('f_hospM'),hospW:num('f_hospW'),rent:num('f_rent'),payers:Math.max(1,num('f_payers',1)),fruit:$('f_fruit').checked,grill:$('f_grill').checked};
   const bad=validParams(p);if(bad){$('newMsg').textContent=bad;return}
   const pin=$('f_pin').value.trim();if(!/^\d{4}$/.test(pin)){$('newMsg').textContent=ERR.pin_format;return}
   $('createBtn').disabled=true;$('newMsg').textContent='';
@@ -346,7 +348,7 @@ function render(){
   document.title=O.name+' · عزبة';
   const p=O.params||{};
   $('o_name').textContent=O.name;
-  $('o_sub').textContent='شاليه · رجال '+((p.men||0)+(p.boys||0))+' · نساء وأطفال '+((p.women||0)+(p.helpers||0)+(p.kids||0));
+  $('o_sub').textContent='شاليه · رجال '+((p.men||0)+(p.boys||0))+' · نساء وأطفال '+((p.women||0)+(p.helpers||0)+(p.kids||0))+(p.toddlers?' · تحت ٥ سنين '+p.toddlers:'');
   const live=O.items.filter(i=>+i.qty>0);
   const buy=live.filter(i=>i.status==='buy');
   const total=buy.reduce((a,i)=>a+i.qty*i.price,0)+(p.rent||0);
@@ -477,11 +479,11 @@ $('aiList').addEventListener('click',e=>{
 });
 
 /* ---------- RSVP ---------- */
-const RK=['men','boys','women','helpers','kids'];
-const RL={men:'رجال',boys:'أولاد ١٠+',women:'نساء وبنات ١٠+',helpers:'عاملات',kids:'أطفال'};
+const RK=['men','boys','women','helpers','kids','toddlers'];
+const RL={men:'رجال',boys:'أولاد ١٠+',women:'نساء وبنات ١٠+',helpers:'عاملات',kids:'أطفال ٥-٩',toddlers:'تحت ٥'};
 const rsvpUrl=()=>location.origin+location.pathname+'?t='+encodeURIComponent(token)+'&r=1';
 const countsText=r=>RK.filter(k=>r[k]).map(k=>RL[k]+' '+r[k]).join(' · ');
-function rsvpTotals(list){const t={men:0,boys:0,women:0,helpers:0,kids:0};for(const r of list)for(const k of RK)t[k]+= +r[k]||0;return t}
+function rsvpTotals(list){const t={men:0,boys:0,women:0,helpers:0,kids:0,toddlers:0};for(const r of list)for(const k of RK)t[k]+= +r[k]||0;return t}
 function renderRsvp(){
   const list=O.rsvps||[];const t=rsvpTotals(list);const people=RK.reduce((a,k)=>a+t[k],0);
   $('rsvpSum').innerHTML=list.length?'<b>'+list.length+' أسرة أكدت · '+people+' شخص</b><div class="muted">'+esc(countsText(t))+'</div>':'<p class="muted">ما أحد أكد للحين.</p>';
@@ -502,13 +504,13 @@ function renderShares(list){
   if(!list.length||!U)return;
   const perUnit=consum/U,perAdult=A?rent/A:0;
   SHARES=list.map(r=>({name:r.name,amt:Math.ceil((adults(r)*perAdult+units(r)*perUnit)/5)*5}));
-  const same=['men','boys','women','helpers','kids'].every(k=>(+p[k]||0)===list.reduce((a,r)=>a+(+r[k]||0),0));
-  $('shareNote').textContent='الحصة الكاملة '+sar(perUnit)+' والطفل تحت ١٠ نصها'+(rent?'، وعلى كل كبير '+sar(perAdult)+' من الإيجار':'')+'.'+(same?'':' العدد في الحسبة غير عن المؤكدين، اعتمدي عدد المؤكدين عشان تطلع الحصص صح.');
+  const same=['men','boys','women','helpers','kids','toddlers'].every(k=>(+p[k]||0)===list.reduce((a,r)=>a+(+r[k]||0),0));
+  $('shareNote').textContent='النفر '+sar(perUnit)+'، والطفل من ٥ لـ ٩ نص نفر، وتحت ٥ ما ينحسب'+(rent?'، وعلى كل كبير '+sar(perAdult)+' من الإيجار':'')+'.'+(same?'':' العدد في الحسبة غير عن المؤكدين، اعتمدي عدد المؤكدين عشان تطلع الحصص صح.');
   $('shareList').innerHTML=SHARES.map(x=>'<div class="sug"><b>'+esc(x.name)+'</b><b style="white-space:nowrap">'+sar(x.amt)+'</b></div>').join('')+
     '<div class="sug"><span class="muted">المجموع</span><b style="white-space:nowrap">'+sar(SHARES.reduce((a,x)=>a+x.amt,0))+'</b></div>';
 }
 $('shareCopy').addEventListener('click',async()=>{
-  const txt='*'+O.name+'* · حصة كل أسرة في القطية\n\n'+SHARES.map(x=>'- '+x.name+': '+sar(x.amt)).join('\n')+'\n\nالطفل تحت ١٠ نص حصة، واللي فوق ١٠ والعاملات حصة كاملة يدفعها الأهل.';
+  const txt='*'+O.name+'* · حصة كل أسرة في القطية\n\n'+SHARES.map(x=>'- '+x.name+': '+sar(x.amt)).join('\n')+'\n\nاللي عمره ١٠ وفوق والعاملات نفر كامل، والطفل من ٥ لـ ٩ نص نفر، وتحت ٥ ما ينحسب.';
   try{await navigator.clipboard.writeText(txt);alertMsg('shareMsg','انسخت.')}catch(e){alertMsg('shareMsg','ما قدرت أنسخ.')}
 });
 $('rsvpCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(rsvpUrl());alertMsg('rsvpMsg','انسخ الرابط.')}catch(e){alertMsg('rsvpMsg',rsvpUrl())}});
