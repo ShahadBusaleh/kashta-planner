@@ -65,10 +65,10 @@ button:disabled{opacity:.5;cursor:default}
       <h3>أسعار هالطلعة</h3>
       <div class="grid" style="margin-top:10px">
         <label>سعر صينية الرز<input id="f_tray" type="number" min="0" placeholder="مثلًا 180"></label>
-        <label>حبات كرتون الماء<input id="f_wsize" type="number" min="1" placeholder="مثلًا 48"></label>
-        <label>سعر كرتون الماء<input id="f_wprice" type="number" min="0" step="0.25" placeholder="مثلًا 14"></label>
-        <label>حبات كرتون البيبسي<input id="f_psize" type="number" min="1" placeholder="مثلًا 30"></label>
-        <label>سعر كرتون البيبسي<input id="f_pprice" type="number" min="0" step="0.25" placeholder="مثلًا 45"></label>
+        <label>حبات كرتون الماء<input id="f_wsize" type="number" min="1" value="48"></label>
+        <label>سعر كرتون الماء<input id="f_wprice" type="number" min="0" step="0.25" value="12.5"></label>
+        <label>حبات كرتون الغازيات<input id="f_psize" type="number" min="1" value="30"></label>
+        <label>سعر كرتون الغازيات<input id="f_pprice" type="number" min="0" step="0.25" value="40"></label>
         <label>إيجار الشاليه<input id="f_rent" type="number" min="0" value="0"></label>
         <label>عدد الدافعين<input id="f_payers" type="number" min="1" value="10"></label>
       </div>
@@ -206,8 +206,8 @@ function buildItems(p){
     const trays=Math.max(Math.ceil(S.adults/5),Math.ceil(S.kids/3));totalTrays+=trays;
     const k=x=>x+'_'+S.s;
     add(k('trays'),S.s,'أكل','صواني رز',trays,'صينية',p.tray);
-    add(k('water'),S.s,'مشروبات','ماء ١٥٠ مل',Math.ceil(heads*3/p.wsize),'كرتون',p.wprice);
-    add(k('pepsi'),S.s,'مشروبات','بيبسي ١٥٠ مل',Math.ceil(heads/p.psize),'كرتون',p.pprice);
+    add(k('water'),S.s,'مشروبات','ماء ٢٠٠ مل',Math.ceil(heads*3/p.wsize),'كرتون '+p.wsize,p.wprice);
+    add(k('pepsi'),S.s,'مشروبات','مشروبات غازية',Math.ceil(heads/p.psize),'كرتون '+p.psize,p.pprice);
     // كيس الثلج يكفي ٥٠ كوب، والثلج اختياري فنحسب نص الحضور
     add(k('ice'),S.s,'مشروبات','ثلج',Math.max(1,Math.ceil(heads*0.5/50)),'كيس',2);
     add(k('coffee'),S.s,'مشروبات','قهوة عربية',1,'تجهيز من البيت',0,'have');
@@ -222,15 +222,16 @@ function buildItems(p){
     add(k('plasticcups'),S.s,'مستلزمات','كاسات بلاستيك',Math.ceil(heads/100),'باكت ١٠٠',AB);
     add(k('plates'),S.s,'مستلزمات','صحون',Math.ceil(heads/25),'باكت',AB);
     add(k('spoons'),S.s,'مستلزمات','ملاعق',Math.ceil(heads/25),'باكت',AB);
-    add(k('napkins'),S.s,'مستلزمات','مناديل',Math.ceil(heads/40),'باكت',AB);
     // الرول فيه ٥٠ سفرة، سفرة لكل صينية
     add(k('sufra'),S.s,'مستلزمات','سفرة بلاستيك',Math.ceil(trays/50),'رول ٥٠',AB);
     add(k('sticks'),S.s,'مستلزمات','أعواد خشب للتحريك',1,'باكت',AB);
     add(k('sugar'),S.s,'مستلزمات','سكر تقديم',1,'باكت',AB);
     add(k('bags'),S.s,'مستلزمات','أكياس زبالة كبيرة',1,'باكت',AB);
-    add(k('soap'),S.s,'مستلزمات','صابون يد',1,'حبة',AB);
+    add(k('soap'),S.s,'مستلزمات','صابون يد للمغاسل',2,'حبة',AB);
     add(k('dallah'),S.s,'مستلزمات','دلال وترامس وبيالات',1,'طقم',0,'have');
   }
+  // مناديل الذهبي: ١٠ علب × ٢٠٠ ورقة بـ ٢٤ ريال، تتقسم بين القسمين. نحسب ١٠ أوراق للشخص
+  add('napkins','all','مستلزمات','مناديل (الذهبي)',Math.max(1,Math.ceil(totalHeads*10/2000)),'بكج ١٠ علب',24);
   add('dates','all','ضيافة','تمر (أشرطة)',Math.ceil(totalTrays*4/100),'كرتون ١٠٠ شريط',41.4);
   if(p.grill){add('charcoal','all','شوي','فحم طبيعي',1,'كيس ٥ كجم',45);add('lighter','all','شوي','ولاعة',1,'حبة',AB);}
   add('fridge','all','المكان','ثلاجة',1,'',0,'venue');
@@ -239,12 +240,12 @@ function buildItems(p){
   add('chargers','all','طوارئ','شواحن وتوصيلة كهرباء',1,'',0,'have');
   return out;
 }
-const FIELDS=[['men','رجال'],['boys','أولاد فوق ١٠'],['women','نساء'],['helpers','مساعدات'],['kids','أطفال'],['tray','سعر الصينية'],['wsize','حبات كرتون الماء'],['wprice','سعر كرتون الماء'],['psize','حبات كرتون البيبسي'],['pprice','سعر كرتون البيبسي'],['rent','إيجار الشاليه'],['payers','عدد الدافعين']];
+const FIELDS=[['men','رجال'],['boys','أولاد فوق ١٠'],['women','نساء'],['helpers','مساعدات'],['kids','أطفال'],['tray','سعر الصينية'],['wsize','حبات كرتون الماء'],['wprice','سعر كرتون الماء'],['psize','حبات كرتون الغازيات'],['pprice','سعر كرتون الغازيات'],['rent','إيجار الشاليه'],['payers','عدد الدافعين']];
 function validParams(p){
   if(p.men+p.boys+p.women+p.helpers+p.kids<1)return 'اكتبي عدد الحضور.';
   if(!(p.tray>0))return 'اكتبي سعر صينية الرز.';
   if(!(p.wsize>0&&p.wprice>0))return 'اكتبي حبات كرتون الماء وسعره.';
-  if(!(p.psize>0&&p.pprice>0))return 'اكتبي حبات كرتون البيبسي وسعره.';
+  if(!(p.psize>0&&p.pprice>0))return 'اكتبي حبات كرتون الغازيات وسعره.';
   return '';
 }
 
@@ -283,7 +284,8 @@ function render(){
   const p=O.params||{};
   $('o_name').textContent=O.name;
   $('o_sub').textContent='شاليه · رجال '+((p.men||0)+(p.boys||0))+' · نساء وأطفال '+((p.women||0)+(p.helpers||0)+(p.kids||0));
-  const buy=O.items.filter(i=>i.status==='buy');
+  const live=O.items.filter(i=>+i.qty>0);
+  const buy=live.filter(i=>i.status==='buy');
   const total=buy.reduce((a,i)=>a+i.qty*i.price,0)+(p.rent||0);
   const spent=buy.filter(i=>i.bought).reduce((a,i)=>a+i.qty*i.price,0);
   const doneN=buy.filter(i=>i.bought).length;
@@ -293,7 +295,7 @@ function render(){
   $('barTxt').textContent='انشرى '+doneN+' من '+buy.length+' بند'+(p.rent?' · الميزانية تشمل إيجار '+sar(p.rent):'');
   $('lockBtn').textContent=editable()?'قفل التعديل':'فتح التعديل';
   document.querySelectorAll('.edit-only').forEach(el=>el.classList.toggle('hidden',!editable()));
-  let items=O.items;
+  let items=live;
   if(filter==='shop')items=items.filter(i=>i.status==='buy');
   else if(filter==='m'||filter==='w')items=items.filter(i=>i.section===filter||i.section==='all');
   const ed=editable();
@@ -330,7 +332,7 @@ function alertMsg(id,t){$(id).textContent=t;setTimeout(()=>{if($(id).textContent
 
 $('shareBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);alertMsg('copyMsg','انسخ الرابط.')}catch(e){alertMsg('copyMsg',location.href)}});
 $('copyBtn').addEventListener('click',async()=>{
-  const left=O.items.filter(i=>i.status==='buy'&&!i.bought);
+  const left=O.items.filter(i=>i.status==='buy'&&!i.bought&&+i.qty>0);
   const lines=['*'+O.name+'*','قائمة المشتريات الباقية:',''];
   for(const c of CATS){const its=left.filter(i=>(CATS.includes(i.cat)?i.cat:'أخرى')===c);if(!its.length)continue;lines.push('*'+c+'*');its.forEach(i=>lines.push('- '+i.name+' ('+secName[i.section]+'): '+(+i.qty)+' '+i.unit));lines.push('')}
   lines.push('الرابط: '+location.href);
