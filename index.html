@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قائمة الطلعة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#16110f);--card:light-dark(#fff,#211a17);--ink:light-dark(#1a1412,#f3ece4);--mute:light-dark(#6b5f57,#b4a79d);--line:light-dark(#e6ddd2,#3a302b);--red:light-dark(#b3261e,#e0574c);--saf:light-dark(#b97d0c,#e6ad3a);--char:light-dark(#2b2320,#d8cfc6);--ok:light-dark(#2f6b3a,#7ccf8a);--soft:light-dark(#f4ede4,#2a221e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+.sadu{height:12px;background:repeating-linear-gradient(135deg,var(--red) 0 10px,var(--char) 10px 20px,var(--bg) 20px 24px)}
+.wrap{max-width:900px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+.muted{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:5px;font-weight:500;font-size:14px}
+input,select,textarea{font:inherit;font-size:16px;padding:9px 11px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+input[type=number],input[inputmode=numeric]{direction:ltr;text-align:right}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+button{font:inherit;font-weight:700;min-height:44px;padding:9px 18px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.sm{min-height:36px;padding:5px 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{flex:1}
+.chk{flex-direction:row;align-items:center;gap:8px}
+.chk input{width:22px;min-height:22px;height:22px}
+.msg{min-height:22px;font-size:14px;color:var(--red)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sadu" aria-hidden="true"></div>
+<main class="wrap">
+
+<!-- ===== new outing ===== -->
+<section id="newView" class="hidden">
+  <h1 style="font-size:clamp(28px,5vw,42px)">قائمة الطلعة</h1>
+  <p class="muted">اختاري نوع الطلعة وعددكم، وتطلع لكم قائمة المتطلبات والميزانية. بعدها ترسلين الرابط للمنظمين.</p>
+  <form id="newForm" novalidate>
+    <div class="card">
+      <h3>الطلعة</h3>
+      <div class="grid" style="margin-top:10px">
+        <label>اسم الطلعة<input id="f_name" maxlength="80" placeholder="شاليه الجمعة"></label>
+        <label>النوع<select id="f_kind"><option value="chalet">شاليه</option><option disabled>بحر (قريبًا)</option><option disabled>بر (قريبًا)</option></select></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>الحضور</h3>
+      <p class="muted">الأولاد فوق ١٠ سنين مع الرجال. الأطفال والمساعدات مع النساء.</p>
+      <div class="grid">
+        <label>رجال<input id="f_men" type="number" min="0" value="0"></label>
+        <label>أولاد فوق ١٠<input id="f_boys" type="number" min="0" value="0"></label>
+        <label>نساء<input id="f_women" type="number" min="0" value="0"></label>
+        <label>مساعدات<input id="f_helpers" type="number" min="0" value="0"></label>
+        <label>أطفال<input id="f_kids" type="number" min="0" value="0"></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>أسعار هالطلعة</h3>
+      <div class="grid" style="margin-top:10px">
+        <label>سعر صينية الرز<input id="f_tray" type="number" min="0" placeholder="مثلًا 180"></label>
+        <label>حبات كرتون الماء<input id="f_wsize" type="number" min="1" placeholder="مثلًا 48"></label>
+        <label>سعر كرتون الماء<input id="f_wprice" type="number" min="0" step="0.25" placeholder="مثلًا 14"></label>
+        <label>حبات كرتون البيبسي<input id="f_psize" type="number" min="1" placeholder="مثلًا 30"></label>
+        <label>سعر كرتون البيبسي<input id="f_pprice" type="number" min="0" step="0.25" placeholder="مثلًا 45"></label>
+        <label>إيجار الشاليه<input id="f_rent" type="number" min="0" value="0"></label>
+        <label>عدد الدافعين<input id="f_payers" type="number" min="1" value="10"></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label class="chk"><input id="f_fruit" type="checkbox">فواكه</label>
+        <label class="chk"><input id="f_grill" type="checkbox">فيه شوي</label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>رقم سري للمنظمين</h3>
+      <p class="muted">أي أحد عنده الرابط يشوف القائمة، والتعديل يحتاج هالرقم.</p>
+      <label style="max-width:200px">٤ أرقام<input id="f_pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
+    </div>
+    <div class="row" style="margin-top:16px"><button type="submit" id="createBtn">طلّع القائمة</button><span class="msg" id="newMsg" role="status"></span></div>
+  </form>
+</section>
+
+<!-- ===== outing ===== -->
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.sum div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.sum b{display:block;font-size:22px;white-space:nowrap;font-family:"Reem Kufi",sans-serif}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}
+.bar span{display:block;height:100%;background:var(--ok);transition:width .3s}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
+.tabs button{flex:none;background:transparent;color:var(--ink);border:1.5px solid var(--line);min-height:38px;padding:5px 14px;font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--char);color:var(--bg);border-color:var(--char)}
+.cat{margin-top:18px}
+.cat h3{font-size:19px;margin-bottom:6px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.it .nm{font-weight:500}
+.it .meta{font-size:13px;color:var(--mute)}
+.it .pr{text-align:end;white-space:nowrap;font-size:14px}
+.it.done .nm{text-decoration:line-through;color:var(--mute)}
+.box{width:26px;height:26px;border-radius:7px;border:2px solid var(--char);background:transparent;padding:0;min-height:0;display:grid;place-items:center;color:var(--card)}
+.box[aria-checked=true]{background:var(--ok);border-color:var(--ok)}
+.box:disabled{opacity:.35}
+.tag{display:inline-block;font-size:12px;padding:0 8px;border-radius:99px;background:var(--soft);margin-inline-start:4px}
+.st{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.st button{min-height:30px;padding:2px 10px;font-size:13px;font-weight:500;background:transparent;color:var(--mute);border:1px solid var(--line)}
+.st button[aria-pressed=true]{color:var(--ink);border-color:var(--char);background:var(--soft)}
+.sug{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+dialog{border:0;border-radius:16px;padding:20px;background:var(--card);color:var(--ink);width:min(340px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="outView" class="hidden">
+  <div class="top">
+    <div><h1 id="o_name" style="font-size:clamp(26px,5vw,38px)"></h1><p class="muted" id="o_sub"></p></div>
+    <div class="row"><button class="ghost sm" id="shareBtn">نسخ الرابط</button><button class="sm" id="lockBtn">فتح التعديل</button></div>
+  </div>
+  <div class="sum" id="sum"></div>
+  <div class="bar" aria-hidden="true"><span id="barFill" style="width:0"></span></div>
+  <p class="muted" id="barTxt"></p>
+
+  <div class="tabs" role="toolbar" id="tabs">
+    <button data-f="shop" aria-pressed="true">قائمة المشتريات</button>
+    <button data-f="all" aria-pressed="false">كل البنود</button>
+    <button data-f="m" aria-pressed="false">قسم الرجال</button>
+    <button data-f="w" aria-pressed="false">قسم النساء</button>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="ghost sm" id="copyBtn">نسخ قائمة المشتريات للواتساب</button><span class="muted" id="copyMsg" role="status"></span></div>
+  <div id="list"></div>
+
+  <div class="card" id="aiCard">
+    <h3>وش المختلف في هالطلعة؟</h3>
+    <p class="muted">اكتبي أي شي خاص، مثل: فيه أطفال رضع، الجو بارد، بنسبح، فيه كبار سن. ويقترح لكم بنود ناقصة.</p>
+    <textarea id="aiText" maxlength="600" placeholder="فيه بزارين صغار والجو بارد بالليل"></textarea>
+    <div class="row" style="margin-top:10px"><button id="aiBtn">اقترح بنود</button><span class="msg" id="aiMsg" role="status"></span></div>
+    <div id="aiList"></div>
+  </div>
+
+  <div class="card edit-only">
+    <h3>إضافة بند</h3>
+    <div class="grid" style="margin-top:10px">
+      <label>البند<input id="a_name" maxlength="60"></label>
+      <label>القسم<select id="a_sec"><option value="all">مشترك</option><option value="m">رجال</option><option value="w">نساء</option></select></label>
+      <label>الكمية<input id="a_qty" type="number" min="1" value="1"></label>
+      <label>سعر الوحدة<input id="a_price" type="number" min="0" step="0.25" value="0"></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button id="addBtn">أضف</button><span class="msg" id="addMsg" role="status"></span></div>
+  </div>
+
+  <details class="card edit-only" id="editBox">
+    <summary style="font-weight:700;cursor:pointer;min-height:28px">تعديل العدد والأسعار</summary>
+    <p class="muted">إعادة الحساب تحدث كميات البنود الأساسية، وتحافظ على اللي انشرى.</p>
+    <div class="grid" id="editGrid"></div>
+    <div class="row" style="margin-top:10px"><button id="recalcBtn">إعادة الحساب</button><span class="msg" id="recalcMsg" role="status"></span></div>
+  </details>
+  <p class="muted" style="margin-top:24px">الأسعار تقديرية من متوسط السوق، وكميات الأغراض الصغيرة تقريبية وتتعدل.</p>
+</section>
+
+<section id="errView" class="hidden"><h1>ما لقينا هالطلعة</h1><p class="muted">تأكدي من الرابط، أو <a href="./">ابدئي طلعة جديدة</a>.</p></section>
+
+<dialog id="pinDlg">
+  <form method="dialog" id="pinForm">
+    <h3>رقم المنظمين</h3>
+    <label style="margin-top:10px">٤ أرقام<input id="pinIn" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+    <div class="msg" id="pinMsg" role="status"></div>
+    <div class="row" style="margin-top:8px"><button type="submit" id="pinOk">فتح</button><button type="button" class="ghost" id="pinCancel">إلغاء</button></div>
+  </form>
+</dialog>
+</main>
+
+<script>
+{
+const SB_URL='https://xxudogychfaiytaaimny.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh4dWRvZ3ljaGZhaXl0YWFpbW55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODQ3MzEsImV4cCI6MjExMjE2MDczMX0.sUn-GTPyzxNwgJYNJOlFrb4ZYh2R4zJ4HXt-pRNdOu0';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sar=v=>(Math.round(v*100)/100).toLocaleString('en',{maximumFractionDigits:2})+' ر.س';
+const num=(id,d=0)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:d};
+const ERR={not_found:'ما لقينا الطلعة.',locked:'محاولات كثيرة غلط. جربي بعد ١٥ دقيقة.',pin_format:'الرقم السري لازم ٤ أرقام.',bad_pin:'الرقم السري غلط.',too_many_items:'وصلتوا الحد الأعلى للبنود.'};
+const errText=e=>{const m=String(e&&e.message||e);for(const k in ERR)if(m.includes(k))return ERR[k];return 'صار خطأ في الاتصال، جربي مرة ثانية.'};
+
+async function rpc(fn,args){
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const t=await r.text();let d;try{d=t?JSON.parse(t):null}catch(e){d=t}
+  if(!r.ok)throw new Error((d&&d.message)||('http_'+r.status));
+  if(d==='bad_pin'||(d&&d.error==='bad_pin'))throw new Error('bad_pin');
+  return d;
+}
+
+/* ---------- rules: chalet ---------- */
+const CATS=['أكل','مشروبات','ضيافة','مستلزمات','شوي','أطفال','طوارئ','المكان','أخرى'];
+const AB=5.75; // محلات أبو خمسة
+function buildItems(p){
+  const out=[];let sort=0;
+  const add=(key,section,cat,name,qty,unit,price,status='buy')=>{if(qty>0)out.push({key,section,cat,name,qty,unit,price,status,sort:sort++})};
+  const secs=[{s:'m',label:'الرجال',adults:p.men+p.boys,kids:0},{s:'w',label:'النساء',adults:p.women+p.helpers,kids:p.kids}];
+  let totalTrays=0,totalHeads=0;
+  for(const S of secs){
+    const heads=S.adults+S.kids;if(!heads)continue;totalHeads+=heads;
+    const trays=Math.max(Math.ceil(S.adults/5),Math.ceil(S.kids/3));totalTrays+=trays;
+    const k=x=>x+'_'+S.s;
+    add(k('trays'),S.s,'أكل','صواني رز',trays,'صينية',p.tray);
+    add(k('water'),S.s,'مشروبات','ماء ١٥٠ مل',Math.ceil(heads*3/p.wsize),'كرتون',p.wprice);
+    add(k('pepsi'),S.s,'مشروبات','بيبسي ١٥٠ مل',Math.ceil(heads/p.psize),'كرتون',p.pprice);
+    add(k('ice'),S.s,'مشروبات','ثلج',Math.ceil(heads/10),'كيس',2);
+    add(k('coffee'),S.s,'مشروبات','قهوة عربية',1,'تجهيز من البيت',0,'have');
+    add(k('tea'),S.s,'مشروبات','شاي وحليب',1,'تجهيز من البيت',0,'have');
+    add(k('dessert'),S.s,'ضيافة','بكج حلا',1,'بكج',150);
+    add(k('grape'),S.s,'ضيافة','ورق عنب',1,'صحن ٥٠ حبة',75);
+    add(k('nuts'),S.s,'ضيافة','مكسرات مخلوطة',Math.ceil(heads/40),'ربع كيلو',22);
+    add(k('seeds'),S.s,'ضيافة','حب شمسي أسود',Math.ceil(heads/40),'ربع كيلو',22);
+    if(p.fruit)add(k('fruit'),S.s,'ضيافة','فواكه',1,'سلة',100);
+    add(k('papercups'),S.s,'مستلزمات','أكواب ورق',Math.ceil(heads/25),'باكت',AB);
+    add(k('plasticcups'),S.s,'مستلزمات','كاسات بلاستيك',Math.ceil(heads/25),'باكت',AB);
+    add(k('plates'),S.s,'مستلزمات','صحون',Math.ceil(heads/25),'باكت',AB);
+    add(k('spoons'),S.s,'مستلزمات','ملاعق',Math.ceil(heads/25),'باكت',AB);
+    add(k('napkins'),S.s,'مستلزمات','مناديل',Math.ceil(heads/40),'باكت',AB);
+    add(k('sufra'),S.s,'مستلزمات','سفرة بلاستيك',Math.ceil(trays/4),'رول',AB);
+    add(k('sticks'),S.s,'مستلزمات','أعواد خشب للتحريك',1,'باكت',AB);
+    add(k('sugar'),S.s,'مستلزمات','سكر تقديم',1,'باكت',AB);
+    add(k('bags'),S.s,'مستلزمات','أكياس زبالة كبيرة',1,'باكت',AB);
+    add(k('soap'),S.s,'مستلزمات','صابون يد',1,'حبة',AB);
+    add(k('dallah'),S.s,'مستلزمات','دلال وترامس وبيالات',1,'طقم',0,'have');
+  }
+  add('dates','all','ضيافة','تمر (أشرطة)',Math.ceil(totalTrays*4/100),'كرتون ١٠٠ شريط',41.4);
+  if(p.grill){add('charcoal','all','شوي','فحم طبيعي',1,'كيس ٥ كجم',45);add('lighter','all','شوي','ولاعة',1,'حبة',AB);}
+  add('fridge','all','المكان','ثلاجة',1,'',0,'venue');
+  add('kitchen','all','المكان','مطبخ وغاز',1,'',0,'venue');
+  add('firstaid','all','طوارئ','إسعافات أولية',1,'شنطة',0,'have');
+  add('chargers','all','طوارئ','شواحن وتوصيلة كهرباء',1,'',0,'have');
+  return out;
+}
+const FIELDS=[['men','رجال'],['boys','أولاد فوق ١٠'],['women','نساء'],['helpers','مساعدات'],['kids','أطفال'],['tray','سعر الصينية'],['wsize','حبات كرتون الماء'],['wprice','سعر كرتون الماء'],['psize','حبات كرتون البيبسي'],['pprice','سعر كرتون البيبسي'],['rent','إيجار الشاليه'],['payers','عدد الدافعين']];
+function validParams(p){
+  if(p.men+p.boys+p.women+p.helpers+p.kids<1)return 'اكتبي عدد الحضور.';
+  if(!(p.tray>0))return 'اكتبي سعر صينية الرز.';
+  if(!(p.wsize>0&&p.wprice>0))return 'اكتبي حبات كرتون الماء وسعره.';
+  if(!(p.psize>0&&p.pprice>0))return 'اكتبي حبات كرتون البيبسي وسعره.';
+  return '';
+}
+
+/* ---------- new outing ---------- */
+$('newForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const p={men:num('f_men'),boys:num('f_boys'),women:num('f_women'),helpers:num('f_helpers'),kids:num('f_kids'),tray:num('f_tray'),wsize:num('f_wsize'),wprice:num('f_wprice'),psize:num('f_psize'),pprice:num('f_pprice'),rent:num('f_rent'),payers:Math.max(1,num('f_payers',1)),fruit:$('f_fruit').checked,grill:$('f_grill').checked};
+  const bad=validParams(p);if(bad){$('newMsg').textContent=bad;return}
+  const pin=$('f_pin').value.trim();if(!/^\d{4}$/.test(pin)){$('newMsg').textContent=ERR.pin_format;return}
+  $('createBtn').disabled=true;$('newMsg').textContent='';
+  try{
+    const token=await rpc('create_outing',{p_name:$('f_name').value.trim()||'طلعة العايلة',p_kind:'chalet',p_pin:pin,p_params:p,p_items:buildItems(p)});
+    savePin(token,pin);location.search='?t='+encodeURIComponent(token);
+  }catch(err){$('newMsg').textContent=errText(err);$('createBtn').disabled=false}
+});
+
+/* ---------- outing view ---------- */
+const token=new URLSearchParams(location.search).get('t');
+let O=null,pin=null,filter='shop',lastStamp='',busy=false,suggestions=[];
+function savePin(t,p){try{sessionStorage.setItem('pin_'+t,p)}catch(e){}}
+function loadPin(t){try{return sessionStorage.getItem('pin_'+t)}catch(e){return null}}
+const editable=()=>!!pin;
+
+async function load(force){
+  if(busy)return;
+  try{
+    const d=await rpc('get_outing',{p_token:token});
+    if(force||d.updated_at!==lastStamp){O=d;lastStamp=d.updated_at;render()}
+  }catch(err){if(!O){$('errView').classList.remove('hidden');$('outView').classList.add('hidden')}}
+}
+const secName={m:'رجال',w:'نساء',all:'مشترك'};
+const stName={venue:'يوفره المكان',have:'عندنا',buy:'نشتريه'};
+function render(){
+  $('outView').classList.remove('hidden');
+  document.title=O.name+' · قائمة الطلعة';
+  const p=O.params||{};
+  $('o_name').textContent=O.name;
+  $('o_sub').textContent='شاليه · رجال '+((p.men||0)+(p.boys||0))+' · نساء وأطفال '+((p.women||0)+(p.helpers||0)+(p.kids||0));
+  const buy=O.items.filter(i=>i.status==='buy');
+  const total=buy.reduce((a,i)=>a+i.qty*i.price,0)+(p.rent||0);
+  const spent=buy.filter(i=>i.bought).reduce((a,i)=>a+i.qty*i.price,0);
+  const doneN=buy.filter(i=>i.bought).length;
+  const per=Math.ceil(total/Math.max(1,p.payers||1)/5)*5;
+  $('sum').innerHTML=[['الميزانية التقديرية',sar(total)],['على كل دافع ('+(p.payers||1)+')',sar(per)],['انشرى',sar(spent)],['باقي نشتري',sar(total-spent-(p.rent||0))]].map(([k,v])=>'<div><span class="muted">'+k+'</span><b>'+v+'</b></div>').join('');
+  $('barFill').style.width=(buy.length?doneN/buy.length*100:0)+'%';
+  $('barTxt').textContent='انشرى '+doneN+' من '+buy.length+' بند'+(p.rent?' · الميزانية تشمل إيجار '+sar(p.rent):'');
+  $('lockBtn').textContent=editable()?'قفل التعديل':'فتح التعديل';
+  document.querySelectorAll('.edit-only').forEach(el=>el.classList.toggle('hidden',!editable()));
+  let items=O.items;
+  if(filter==='shop')items=items.filter(i=>i.status==='buy');
+  else if(filter==='m'||filter==='w')items=items.filter(i=>i.section===filter||i.section==='all');
+  const ed=editable();
+  $('list').innerHTML=CATS.map(c=>{
+    const its=items.filter(i=>(CATS.includes(i.cat)?i.cat:'أخرى')===c);if(!its.length)return '';
+    return '<div class="cat"><h3>'+c+'</h3>'+its.map(i=>{
+      const isBuy=i.status==='buy';
+      return '<div class="it'+(isBuy&&i.bought?' done':'')+'" data-id="'+esc(i.id)+'">'+
+        (isBuy?'<button class="box" role="checkbox" aria-checked="'+i.bought+'" aria-label="انشرى '+esc(i.name)+'" data-act="buy"'+(ed?'':' disabled')+'>✓</button>':'<span style="width:26px"></span>')+
+        '<div><div class="nm">'+esc(i.name)+'<span class="tag">'+secName[i.section]+'</span>'+(i.source==='ai'?'<span class="tag">مقترح</span>':'')+'</div>'+
+        '<div class="meta">'+esc(+i.qty)+' '+esc(i.unit)+(isBuy?'':' · '+stName[i.status])+'</div>'+
+        (ed&&filter!=='shop'?'<div class="st">'+['buy','have','venue'].map(s=>'<button data-act="st" data-s="'+s+'" aria-pressed="'+(i.status===s)+'">'+stName[s]+'</button>').join('')+(i.source!=='rule'?'<button data-act="del">حذف</button>':'')+'</div>':'')+
+        '</div><div class="pr">'+(isBuy&&i.price?sar(i.qty*i.price):'')+'</div></div>';
+    }).join('')+'</div>';
+  }).join('')||'<p class="muted" style="margin-top:16px">ما فيه بنود هنا.</p>';
+  $('editGrid').innerHTML=FIELDS.map(([k,l])=>'<label>'+l+'<input type="number" min="0" data-k="'+k+'" value="'+esc(p[k]??0)+'"></label>').join('')+
+    '<label class="chk"><input type="checkbox" data-k="fruit"'+(p.fruit?' checked':'')+'>فواكه</label><label class="chk"><input type="checkbox" data-k="grill"'+(p.grill?' checked':'')+'>فيه شوي</label>';
+  renderSug();
+}
+
+$('list').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-act]');if(!b||!editable())return;
+  const id=b.closest('.it').dataset.id;const it=O.items.find(i=>i.id===id);if(!it)return;
+  busy=true;b.disabled=true;
+  try{
+    if(b.dataset.act==='buy'){it.bought=!it.bought;render();await rpc('set_item',{p_token:token,p_pin:pin,p_id:id,p_fields:{bought:it.bought}})}
+    else if(b.dataset.act==='st'){it.status=b.dataset.s;render();await rpc('set_item',{p_token:token,p_pin:pin,p_id:id,p_fields:{status:it.status}})}
+    else if(b.dataset.act==='del'){O.items=O.items.filter(i=>i.id!==id);render();await rpc('delete_item',{p_token:token,p_pin:pin,p_id:id})}
+  }catch(err){alertMsg('copyMsg',errText(err))}
+  busy=false;load(true);
+});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+function alertMsg(id,t){$(id).textContent=t;setTimeout(()=>{if($(id).textContent===t)$(id).textContent=''},4000)}
+
+$('shareBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);alertMsg('copyMsg','انسخ الرابط.')}catch(e){alertMsg('copyMsg',location.href)}});
+$('copyBtn').addEventListener('click',async()=>{
+  const left=O.items.filter(i=>i.status==='buy'&&!i.bought);
+  const lines=['*'+O.name+'*','قائمة المشتريات الباقية:',''];
+  for(const c of CATS){const its=left.filter(i=>(CATS.includes(i.cat)?i.cat:'أخرى')===c);if(!its.length)continue;lines.push('*'+c+'*');its.forEach(i=>lines.push('- '+i.name+' ('+secName[i.section]+'): '+(+i.qty)+' '+i.unit));lines.push('')}
+  lines.push('الرابط: '+location.href);
+  try{await navigator.clipboard.writeText(lines.join('\n'));alertMsg('copyMsg','انسخت. الصقيها في القروب.')}catch(e){alertMsg('copyMsg','ما قدرت أنسخ.')}
+});
+
+/* pin */
+$('lockBtn').addEventListener('click',()=>{if(editable()){pin=null;try{sessionStorage.removeItem('pin_'+token)}catch(e){}render();return}$('pinIn').value='';$('pinMsg').textContent='';$('pinDlg').showModal();$('pinIn').focus()});
+$('pinCancel').addEventListener('click',()=>$('pinDlg').close());
+$('pinForm').addEventListener('submit',async e=>{
+  e.preventDefault();const v=$('pinIn').value.trim();
+  if(!/^\d{4}$/.test(v)){$('pinMsg').textContent=ERR.pin_format;return}
+  $('pinOk').disabled=true;
+  try{const ok=await rpc('verify_pin',{p_token:token,p_pin:v});if(ok){pin=v;savePin(token,v);$('pinDlg').close();render()}else $('pinMsg').textContent=ERR.bad_pin}
+  catch(err){$('pinMsg').textContent=errText(err)}
+  $('pinOk').disabled=false;
+});
+
+/* add item */
+$('addBtn').addEventListener('click',async()=>{
+  const name=$('a_name').value.trim();if(!name){$('addMsg').textContent='اكتبي اسم البند.';return}
+  $('addBtn').disabled=true;
+  try{await rpc('add_items',{p_token:token,p_pin:pin,p_items:[{section:$('a_sec').value,cat:'أخرى',name,qty:num('a_qty',1)||1,unit:'',price:num('a_price'),status:'buy',source:'manual',sort:900}]});$('a_name').value='';alertMsg('addMsg','انضاف.');await load(true)}
+  catch(err){$('addMsg').textContent=errText(err)}
+  $('addBtn').disabled=false;
+});
+
+/* recalc */
+$('recalcBtn').addEventListener('click',async()=>{
+  const p={...O.params};
+  $('editGrid').querySelectorAll('[data-k]').forEach(el=>{p[el.dataset.k]=el.type==='checkbox'?el.checked:Math.max(0,parseFloat(el.value)||0)});
+  p.payers=Math.max(1,p.payers||1);
+  const bad=validParams(p);if(bad){$('recalcMsg').textContent=bad;return}
+  $('recalcBtn').disabled=true;
+  try{
+    const items=buildItems(p);const keys=new Set(items.map(i=>i.key));
+    await rpc('update_outing',{p_token:token,p_pin:pin,p_name:null,p_params:p,p_items:items});
+    // rule items no longer needed (fruit or grill switched off, a section emptied) drop to zero
+    for(const it of O.items)if(it.key&&it.source==='rule'&&!keys.has(it.key)&&!it.bought&&it.qty>0)await rpc('set_item',{p_token:token,p_pin:pin,p_id:it.id,p_fields:{qty:0}});
+    alertMsg('recalcMsg','انحسبت من جديد.');await load(true);
+  }catch(err){$('recalcMsg').textContent=errText(err)}
+  $('recalcBtn').disabled=false;
+});
+
+/* AI suggestions */
+$('aiBtn').addEventListener('click',async()=>{
+  const d=$('aiText').value.trim();if(!d){$('aiMsg').textContent='اكتبي وش المختلف في الطلعة.';return}
+  $('aiBtn').disabled=true;$('aiMsg').textContent='';$('aiList').innerHTML='<p class="muted">يفكر…</p>';
+  try{
+    const r=await fetch(SB_URL+'/functions/v1/suggest',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({token,description:d})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||'ai');
+    suggestions=j.items||[];if(!suggestions.length)$('aiMsg').textContent='ما لقى شي ناقص.';
+  }catch(err){suggestions=[];$('aiMsg').textContent='الاقتراحات ما تشتغل الحين، جربي بعد شوي.'}
+  $('aiBtn').disabled=false;renderSug();
+});
+function renderSug(){
+  $('aiList').innerHTML=suggestions.map((s,i)=>'<div class="sug"><div><b>'+esc(s.name)+'</b> <span class="tag">'+secName[s.section]+'</span><div class="meta muted">'+esc(s.qty)+' '+esc(s.unit)+(s.reason?' · '+esc(s.reason):'')+'</div></div><div class="row">'+(editable()?'<button class="sm" data-i="'+i+'" data-a="ok">أضف</button>':'')+'<button class="sm ghost" data-i="'+i+'" data-a="no">تجاهل</button></div></div>').join('')+
+    (suggestions.length&&!editable()?'<p class="muted">افتحي التعديل عشان تضيفين الاقتراحات.</p>':'');
+}
+$('aiList').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const s=suggestions[+b.dataset.i];
+  if(b.dataset.a==='ok'){b.disabled=true;try{await rpc('add_items',{p_token:token,p_pin:pin,p_items:[{section:s.section,cat:s.cat,name:s.name,qty:s.qty,unit:s.unit,price:s.price,status:'buy',source:'ai',sort:800}]});await load(true)}catch(err){$('aiMsg').textContent=errText(err);return}}
+  suggestions=suggestions.filter(x=>x!==s);renderSug();
+});
+
+/* boot */
+if(token){pin=loadPin(token);load(true);setInterval(()=>{if(!document.hidden)load(false)},10000)}
+else $('newView').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
