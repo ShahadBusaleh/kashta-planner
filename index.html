@@ -105,6 +105,10 @@ button:disabled{opacity:.5;cursor:default}
 .it .nm{font-weight:500}
 .it .meta{font-size:13px;color:var(--mute)}
 .it .pr{text-align:end;white-space:nowrap;font-size:14px}
+.it .qty{color:var(--red);font-family:"Reem Kufi",sans-serif;font-size:26px;line-height:1.15;white-space:nowrap}
+.it .qty small{font-family:"IBM Plex Sans Arabic",sans-serif;font-size:14px;color:var(--ink);margin-inline-start:4px}
+.it .parts{font-size:14px;color:var(--ink)}
+.it.done .qty{color:var(--mute)}
 .it.done .nm{text-decoration:line-through;color:var(--mute)}
 .box{width:26px;height:26px;border-radius:7px;border:2px solid var(--char);background:transparent;padding:0;min-height:0;display:grid;place-items:center;color:var(--card)}
 .box[aria-checked=true]{background:var(--ok);border-color:var(--ok)}
@@ -285,6 +289,25 @@ async function load(force){
 }
 const secName={m:'رجال',w:'نساء',all:'مشترك'};
 const stName={venue:'يوفره المكان',have:'عندنا',buy:'نشتريه'};
+// يجمع نفس الصنف من الأقسام في سطر واحد، والصواني الزيادة تنضم لصواني الرز
+const fq=n=>String(Math.round(n*100)/100);
+function groupKey(i){if(i.key){let b=i.key.replace(/_(m|w)$/,'');if(b==='extra'||b==='spare')b='trays';return 'k:'+b}return 'n:'+i.name.trim()}
+function groupItems(items){
+  const map=new Map();
+  for(const i of items){const g=groupKey(i);if(!map.has(g))map.set(g,[]);map.get(g).push(i)}
+  return [...map.entries()].map(([g,its])=>{
+    const isTr=g==='k:trays';
+    const main=its.find(i=>!/^(extra|spare)/.test(i.key||''))||its[0];
+    const parts={};
+    for(const i of its){const lab=i.section==='m'?'رجال':i.section==='w'?'نساء':(isTr?'احتياط':'مشترك');parts[lab]=(parts[lab]||0)+ +i.qty}
+    return {its,name:isTr?'صواني رز':main.name,cat:CATS.includes(main.cat)?main.cat:'أخرى',unit:main.unit,status:main.status,
+      qty:its.reduce((a,i)=>a+ +i.qty,0),parts,cost:its.reduce((a,i)=>a+i.qty*i.price,0),
+      bought:its.every(i=>i.bought),ai:its.some(i=>i.source==='ai'),custom:its.every(i=>i.source!=='rule'),
+      note:isTr&&its.some(i=>/^extra/.test(i.key||''))?'شامل صينية للضيوف المفاجئين لكل قسم':''};
+  });
+}
+const partsText=G=>['رجال','نساء','احتياط','مشترك'].filter(k=>G.parts[k]).map(k=>k+' '+fq(G.parts[k])).join(' · ');
+let GROUPS=[];
 function render(){
   $('outView').classList.remove('hidden');
   document.title=O.name+' · قائمة الطلعة';
@@ -295,27 +318,30 @@ function render(){
   const buy=live.filter(i=>i.status==='buy');
   const total=buy.reduce((a,i)=>a+i.qty*i.price,0)+(p.rent||0);
   const spent=buy.filter(i=>i.bought).reduce((a,i)=>a+i.qty*i.price,0);
-  const doneN=buy.filter(i=>i.bought).length;
+  const buyG=groupItems(buy);const doneN=buyG.filter(G=>G.bought).length;
   const per=Math.ceil(total/Math.max(1,p.payers||1)/5)*5;
   $('sum').innerHTML=[['الميزانية التقديرية',sar(total)],['على كل دافع ('+(p.payers||1)+')',sar(per)],['انشرى',sar(spent)],['باقي نشتري',sar(total-spent-(p.rent||0))]].map(([k,v])=>'<div><span class="muted">'+k+'</span><b>'+v+'</b></div>').join('');
-  $('barFill').style.width=(buy.length?doneN/buy.length*100:0)+'%';
-  $('barTxt').textContent='انشرى '+doneN+' من '+buy.length+' بند'+(p.rent?' · الميزانية تشمل إيجار '+sar(p.rent):'');
+  $('barFill').style.width=(buyG.length?doneN/buyG.length*100:0)+'%';
+  $('barTxt').textContent='انشرى '+doneN+' من '+buyG.length+' صنف'+(p.rent?' · الميزانية تشمل إيجار '+sar(p.rent):'');
   $('lockBtn').textContent=editable()?'قفل التعديل':'فتح التعديل';
   document.querySelectorAll('.edit-only').forEach(el=>el.classList.toggle('hidden',!editable()));
   let items=live;
   if(filter==='shop')items=items.filter(i=>i.status==='buy');
   else if(filter==='m'||filter==='w')items=items.filter(i=>i.section===filter||i.section==='all');
   const ed=editable();
+  GROUPS=groupItems(items);
   $('list').innerHTML=CATS.map(c=>{
-    const its=items.filter(i=>(CATS.includes(i.cat)?i.cat:'أخرى')===c);if(!its.length)return '';
-    return '<div class="cat"><h3>'+c+'</h3>'+its.map(i=>{
-      const isBuy=i.status==='buy';
-      return '<div class="it'+(isBuy&&i.bought?' done':'')+'" data-id="'+esc(i.id)+'">'+
-        (isBuy?'<button class="box" role="checkbox" aria-checked="'+i.bought+'" aria-label="انشرى '+esc(i.name)+'" data-act="buy"'+(ed?'':' disabled')+'>✓</button>':'<span style="width:26px"></span>')+
-        '<div><div class="nm">'+esc(i.name)+'<span class="tag">'+secName[i.section]+'</span>'+(i.source==='ai'?'<span class="tag">مقترح</span>':'')+'</div>'+
-        '<div class="meta">'+esc(+i.qty)+' '+esc(i.unit)+(isBuy?'':' · '+stName[i.status])+'</div>'+
-        (ed&&filter!=='shop'?'<div class="st">'+['buy','have','venue'].map(s=>'<button data-act="st" data-s="'+s+'" aria-pressed="'+(i.status===s)+'">'+stName[s]+'</button>').join('')+(i.source!=='rule'?'<button data-act="del">حذف</button>':'')+'</div>':'')+
-        '</div><div class="pr">'+(isBuy&&i.price?sar(i.qty*i.price):'')+'</div></div>';
+    const gs=GROUPS.map((G,ix)=>[G,ix]).filter(([G])=>G.cat===c);if(!gs.length)return '';
+    return '<div class="cat"><h3>'+c+'</h3>'+gs.map(([G,ix])=>{
+      const isBuy=G.status==='buy';
+      const pt=partsText(G);const showParts=Object.keys(G.parts).length>1||!G.parts['مشترك'];
+      return '<div class="it'+(isBuy&&G.bought?' done':'')+'" data-g="'+ix+'">'+
+        (isBuy?'<button class="box" role="checkbox" aria-checked="'+G.bought+'" aria-label="انشرى '+esc(G.name)+'" data-act="buy"'+(ed?'':' disabled')+'>✓</button>':'<span style="width:26px"></span>')+
+        '<div><div class="nm">'+esc(G.name)+(G.ai?'<span class="tag">مقترح</span>':'')+'</div>'+
+        '<div class="qty">'+esc(fq(G.qty))+'<small>'+esc(G.unit)+'</small></div>'+
+        '<div class="meta">'+(showParts?'<span class="parts">'+esc(pt)+'</span>':'')+(G.note?'<br>'+esc(G.note):'')+(isBuy?'':(showParts?' · ':'')+stName[G.status])+'</div>'+
+        (ed&&filter!=='shop'?'<div class="st">'+['buy','have','venue'].map(x=>'<button data-act="st" data-s="'+x+'" aria-pressed="'+(G.status===x)+'">'+stName[x]+'</button>').join('')+(G.custom?'<button data-act="del">حذف</button>':'')+'</div>':'')+
+        '</div><div class="pr">'+(isBuy&&G.cost?sar(G.cost):'')+'</div></div>';
     }).join('')+'</div>';
   }).join('')||'<p class="muted" style="margin-top:16px">ما فيه بنود هنا.</p>';
   $('editGrid').innerHTML=FIELDS.map(([k,l])=>'<label>'+l+'<input type="number" min="0" data-k="'+k+'" value="'+esc(p[k]??(k.startsWith('hosp')?225:0))+'"></label>').join('')+
@@ -325,12 +351,13 @@ function render(){
 
 $('list').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-act]');if(!b||!editable())return;
-  const id=b.closest('.it').dataset.id;const it=O.items.find(i=>i.id===id);if(!it)return;
+  const G=GROUPS[+b.closest('.it').dataset.g];if(!G)return;
   busy=true;b.disabled=true;
+  const each=(fields)=>Promise.all(G.its.map(i=>rpc('set_item',{p_token:token,p_pin:pin,p_id:i.id,p_fields:fields})));
   try{
-    if(b.dataset.act==='buy'){it.bought=!it.bought;render();await rpc('set_item',{p_token:token,p_pin:pin,p_id:id,p_fields:{bought:it.bought}})}
-    else if(b.dataset.act==='st'){it.status=b.dataset.s;render();await rpc('set_item',{p_token:token,p_pin:pin,p_id:id,p_fields:{status:it.status}})}
-    else if(b.dataset.act==='del'){O.items=O.items.filter(i=>i.id!==id);render();await rpc('delete_item',{p_token:token,p_pin:pin,p_id:id})}
+    if(b.dataset.act==='buy'){const v=!G.bought;G.its.forEach(i=>i.bought=v);render();await each({bought:v})}
+    else if(b.dataset.act==='st'){const v=b.dataset.s;G.its.forEach(i=>i.status=v);render();await each({status:v})}
+    else if(b.dataset.act==='del'){const ids=new Set(G.its.map(i=>i.id));O.items=O.items.filter(i=>!ids.has(i.id));render();await Promise.all([...ids].map(id=>rpc('delete_item',{p_token:token,p_pin:pin,p_id:id})))}
   }catch(err){alertMsg('copyMsg',errText(err))}
   busy=false;load(true);
 });
@@ -341,7 +368,8 @@ $('shareBtn').addEventListener('click',async()=>{try{await navigator.clipboard.w
 $('copyBtn').addEventListener('click',async()=>{
   const left=O.items.filter(i=>i.status==='buy'&&!i.bought&&+i.qty>0);
   const lines=['*'+O.name+'*','قائمة المشتريات الباقية:',''];
-  for(const c of CATS){const its=left.filter(i=>(CATS.includes(i.cat)?i.cat:'أخرى')===c);if(!its.length)continue;lines.push('*'+c+'*');its.forEach(i=>lines.push('- '+i.name+' ('+secName[i.section]+'): '+(+i.qty)+' '+i.unit));lines.push('')}
+  const gl=groupItems(left);
+  for(const c of CATS){const gs=gl.filter(G=>G.cat===c);if(!gs.length)continue;lines.push('*'+c+'*');gs.forEach(G=>{const pt=partsText(G);lines.push('- '+G.name+': *'+fq(G.qty)+' '+G.unit+'*'+(Object.keys(G.parts).length>1?' ('+pt+')':''))});lines.push('')}
   lines.push('الرابط: '+location.href);
   try{await navigator.clipboard.writeText(lines.join('\n'));alertMsg('copyMsg','انسخت. الصقيها في القروب.')}catch(e){alertMsg('copyMsg','ما قدرت أنسخ.')}
 });
