@@ -69,6 +69,8 @@ button:disabled{opacity:.5;cursor:default}
         <label>سعر كرتون الماء<input id="f_wprice" type="number" min="0" step="0.25" value="12.5"></label>
         <label>حبات كرتون الغازيات<input id="f_psize" type="number" min="1" value="30"></label>
         <label>سعر كرتون الغازيات<input id="f_pprice" type="number" min="0" step="0.25" value="40"></label>
+        <label>حلا وورق عنب للرجال<input id="f_hospM" type="number" min="0" value="225"></label>
+        <label>حلا وورق عنب للنساء<input id="f_hospW" type="number" min="0" value="225"></label>
         <label>إيجار الشاليه<input id="f_rent" type="number" min="0" value="0"></label>
         <label>عدد الدافعين<input id="f_payers" type="number" min="1" value="10"></label>
       </div>
@@ -214,8 +216,8 @@ function buildItems(p){
     add(k('ice'),S.s,'مشروبات','ثلج',Math.max(1,Math.ceil(heads*0.5/50)),'كيس',2);
     add(k('coffee'),S.s,'مشروبات','قهوة عربية',1,'تجهيز من البيت',0,'have');
     add(k('tea'),S.s,'مشروبات','شاي وحليب',1,'تجهيز من البيت',0,'have');
-    add(k('dessert'),S.s,'ضيافة','بكج حلا',1,'بكج',150);
-    add(k('grape'),S.s,'ضيافة','ورق عنب',1,'صحن ٥٠ حبة',75);
+    // الحلا وورق العنب من محلات الضيافة بمبلغ مخصص لكل قسم، لأن سعر البوكسات يختلف حسب الصنف
+    add(k('dessert'),S.s,'ضيافة','حلا وورق عنب',1,'مبلغ مخصص',S.s==='m'?(p.hospM??225):(p.hospW??225));
     // تنباع بالكيلو (٨٨ ريال، يعني ٢٢ للربع). المكسرات ١٥ جرام للشخص، والحب ٢٠ جرام للكبار بس، مقربة لأقرب ربع كيلو
     add(k('nuts'),S.s,'ضيافة','مكسرات مخلوطة',Math.ceil(heads*15/250)/4,'كيلو',88);
     add(k('seeds'),S.s,'ضيافة','حب شمسي أسود',Math.max(1,Math.ceil(S.adults*20/250))/4,'كيلو',88);
@@ -245,7 +247,7 @@ function buildItems(p){
   add('chargers','all','طوارئ','شواحن وتوصيلة كهرباء',1,'',0,'have');
   return out;
 }
-const FIELDS=[['men','رجال'],['boys','أولاد فوق ١٠'],['women','نساء'],['helpers','مساعدات'],['kids','أطفال'],['tray','سعر الصينية'],['wsize','حبات كرتون الماء'],['wprice','سعر كرتون الماء'],['psize','حبات كرتون الغازيات'],['pprice','سعر كرتون الغازيات'],['rent','إيجار الشاليه'],['payers','عدد الدافعين']];
+const FIELDS=[['men','رجال'],['boys','أولاد فوق ١٠'],['women','نساء'],['helpers','مساعدات'],['kids','أطفال'],['tray','سعر الصينية'],['wsize','حبات كرتون الماء'],['wprice','سعر كرتون الماء'],['psize','حبات كرتون الغازيات'],['pprice','سعر كرتون الغازيات'],['hospM','حلا وورق عنب للرجال'],['hospW','حلا وورق عنب للنساء'],['rent','إيجار الشاليه'],['payers','عدد الدافعين']];
 function validParams(p){
   if(p.men+p.boys+p.women+p.helpers+p.kids<1)return 'اكتبي عدد الحضور.';
   if(!(p.tray>0))return 'اكتبي سعر صينية الرز.';
@@ -257,7 +259,7 @@ function validParams(p){
 /* ---------- new outing ---------- */
 $('newForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const p={men:num('f_men'),boys:num('f_boys'),women:num('f_women'),helpers:num('f_helpers'),kids:num('f_kids'),tray:num('f_tray'),wsize:num('f_wsize'),wprice:num('f_wprice'),psize:num('f_psize'),pprice:num('f_pprice'),rent:num('f_rent'),payers:Math.max(1,num('f_payers',1)),fruit:$('f_fruit').checked,grill:$('f_grill').checked};
+  const p={men:num('f_men'),boys:num('f_boys'),women:num('f_women'),helpers:num('f_helpers'),kids:num('f_kids'),tray:num('f_tray'),wsize:num('f_wsize'),wprice:num('f_wprice'),psize:num('f_psize'),pprice:num('f_pprice'),hospM:num('f_hospM'),hospW:num('f_hospW'),rent:num('f_rent'),payers:Math.max(1,num('f_payers',1)),fruit:$('f_fruit').checked,grill:$('f_grill').checked};
   const bad=validParams(p);if(bad){$('newMsg').textContent=bad;return}
   const pin=$('f_pin').value.trim();if(!/^\d{4}$/.test(pin)){$('newMsg').textContent=ERR.pin_format;return}
   $('createBtn').disabled=true;$('newMsg').textContent='';
@@ -316,7 +318,7 @@ function render(){
         '</div><div class="pr">'+(isBuy&&i.price?sar(i.qty*i.price):'')+'</div></div>';
     }).join('')+'</div>';
   }).join('')||'<p class="muted" style="margin-top:16px">ما فيه بنود هنا.</p>';
-  $('editGrid').innerHTML=FIELDS.map(([k,l])=>'<label>'+l+'<input type="number" min="0" data-k="'+k+'" value="'+esc(p[k]??0)+'"></label>').join('')+
+  $('editGrid').innerHTML=FIELDS.map(([k,l])=>'<label>'+l+'<input type="number" min="0" data-k="'+k+'" value="'+esc(p[k]??(k.startsWith('hosp')?225:0))+'"></label>').join('')+
     '<label class="chk"><input type="checkbox" data-k="fruit"'+(p.fruit?' checked':'')+'>فواكه</label><label class="chk"><input type="checkbox" data-k="grill"'+(p.grill?' checked':'')+'>فيه شوي</label>';
   renderSug();
 }
