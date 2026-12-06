@@ -140,6 +140,15 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="row" style="margin-top:10px"><button class="ghost sm" id="copyBtn">نسخ قائمة المشتريات للواتساب</button><span class="muted" id="copyMsg" role="status"></span></div>
   <div id="list"></div>
 
+  <div class="card" id="rsvpCard">
+    <h3>تأكيد الحضور</h3>
+    <p class="muted">أرسلي هالرابط للمعازيم، وكل أسرة تكتب مين بيحضر منها.</p>
+    <div class="row"><button class="sm" id="rsvpCopy">نسخ رابط التأكيد</button><button class="sm ghost" id="rsvpInvite">نسخ دعوة للواتساب</button><span class="muted" id="rsvpMsg" role="status"></span></div>
+    <div id="rsvpSum" style="margin-top:12px"></div>
+    <div id="rsvpList"></div>
+    <div class="row" style="margin-top:12px"><button id="rsvpApply">اعتمد عدد المؤكدين في الحسبة</button></div>
+  </div>
+
   <div class="card" id="aiCard">
     <h3>وش المختلف في هالطلعة؟</h3>
     <p class="muted">اكتبي أي شي خاص، مثل: فيه أطفال رضع، الجو بارد، بنسبح، فيه كبار سن. ويقترح لكم بنود ناقصة.</p>
@@ -168,6 +177,24 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <p class="muted" style="margin-top:24px">الأسعار تقديرية من متوسط السوق، وكميات الأغراض الصغيرة تقريبية وتتعدل.</p>
 </section>
 
+<style>.big{font-family:"Reem Kufi",sans-serif;font-size:clamp(28px,6vw,40px)}</style>
+<section id="rsvpView" class="hidden">
+  <h1 class="big" id="r_title"></h1>
+  <p class="muted">أكدوا حضوركم وكم شخص بيجي منكم، عشان يتجهز الأكل على عددكم.</p>
+  <form id="rsvpForm" class="card" novalidate>
+    <label>اسم الأسرة أو الشخص<input id="r_name" maxlength="60" placeholder="بيت أبو محمد"></label>
+    <div class="grid" style="margin-top:12px">
+      <label>رجال<input id="r_men" type="number" min="0" max="60" value="0"></label>
+      <label>أولاد من ١٠ سنين وفوق<input id="r_boys" type="number" min="0" max="60" value="0"></label>
+      <label>نساء وبنات من ١٠ سنين وفوق<input id="r_women" type="number" min="0" max="60" value="0"></label>
+      <label>عاملات<input id="r_helpers" type="number" min="0" max="60" value="0"></label>
+      <label>أطفال تحت ١٠ سنين<input id="r_kids" type="number" min="0" max="60" value="0"></label>
+    </div>
+    <div class="row" style="margin-top:14px"><button type="submit" id="r_btn">أكّد الحضور</button><span class="msg" id="r_msg" role="status"></span></div>
+  </form>
+  <div class="card hidden" id="r_done"><h3>وصل تأكيدكم</h3><p id="r_doneTxt"></p><button class="ghost sm" id="r_edit">تعديل الرد</button></div>
+</section>
+
 <section id="errView" class="hidden"><h1>ما لقينا هالطلعة</h1><p class="muted">تأكدي من الرابط، أو <a href="./">ابدئي طلعة جديدة</a>.</p></section>
 
 <dialog id="pinDlg">
@@ -188,7 +215,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sar=v=>(Math.round(v*100)/100).toLocaleString('en',{maximumFractionDigits:2})+' ر.س';
 const num=(id,d=0)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:d};
-const ERR={not_found:'ما لقينا الطلعة.',locked:'محاولات كثيرة غلط. جربي بعد ١٥ دقيقة.',pin_format:'الرقم السري لازم ٤ أرقام.',bad_pin:'الرقم السري غلط.',too_many_items:'وصلتوا الحد الأعلى للبنود.'};
+const ERR={not_found:'ما لقينا الطلعة.',locked:'محاولات كثيرة غلط. جربي بعد ١٥ دقيقة.',pin_format:'الرقم السري لازم ٤ أرقام.',bad_pin:'الرقم السري غلط.',too_many_items:'وصلتوا الحد الأعلى للبنود.',name_required:'اكتبوا اسم الأسرة.',too_many_rsvps:'وصلت الردود للحد الأعلى.'};
 const errText=e=>{const m=String(e&&e.message||e);for(const k in ERR)if(m.includes(k))return ERR[k];return 'صار خطأ في الاتصال، جربي مرة ثانية.'};
 
 async function rpc(fn,args){
@@ -346,7 +373,7 @@ function render(){
   }).join('')||'<p class="muted" style="margin-top:16px">ما فيه بنود هنا.</p>';
   $('editGrid').innerHTML=FIELDS.map(([k,l])=>'<label>'+l+'<input type="number" min="0" data-k="'+k+'" value="'+esc(p[k]??(k.startsWith('hosp')?225:0))+'"></label>').join('')+
     '<label class="chk"><input type="checkbox" data-k="fruit"'+(p.fruit?' checked':'')+'>فواكه</label><label class="chk"><input type="checkbox" data-k="grill"'+(p.grill?' checked':'')+'>فيه شوي</label>';
-  renderSug();
+  renderSug();renderRsvp();
 }
 
 $('list').addEventListener('click',async e=>{
@@ -430,7 +457,7 @@ function renderSug(){
 const toItem=s=>({section:s.section,cat:s.cat,name:s.name,qty:s.qty,unit:s.unit,price:s.price,status:s.status==='have'?'have':'buy',source:'ai',sort:800});
 // الإضافة تحتاج الرقم السري: لو التعديل مقفول نطلبه أول وبعدها نكمل الإضافة
 let pendingAdd=null;
-function needPin(fn){if(editable())return fn();pendingAdd=fn;$('pinIn').value='';$('pinMsg').textContent='اكتبي رقم المنظمين عشان تنضاف البنود.';$('pinDlg').showModal();$('pinIn').focus()}
+function needPin(fn){if(editable())return fn();pendingAdd=fn;$('pinIn').value='';$('pinMsg').textContent='اكتبي رقم المنظمين.';$('pinDlg').showModal();$('pinIn').focus()}
 async function addSug(list){
   try{await rpc('add_items',{p_token:token,p_pin:pin,p_items:list.map(toItem)});suggestions=suggestions.filter(x=>!list.includes(x));renderSug();alertMsg('aiMsg','انضافت للقائمة.');await load(true)}
   catch(err){$('aiMsg').textContent=errText(err)}
@@ -443,8 +470,61 @@ $('aiList').addEventListener('click',e=>{
   else{suggestions=suggestions.filter(x=>x!==s);renderSug()}
 });
 
+/* ---------- RSVP ---------- */
+const RK=['men','boys','women','helpers','kids'];
+const RL={men:'رجال',boys:'أولاد ١٠+',women:'نساء وبنات ١٠+',helpers:'عاملات',kids:'أطفال'};
+const rsvpUrl=()=>location.origin+location.pathname+'?t='+encodeURIComponent(token)+'&r=1';
+const countsText=r=>RK.filter(k=>r[k]).map(k=>RL[k]+' '+r[k]).join(' · ');
+function rsvpTotals(list){const t={men:0,boys:0,women:0,helpers:0,kids:0};for(const r of list)for(const k of RK)t[k]+= +r[k]||0;return t}
+function renderRsvp(){
+  const list=O.rsvps||[];const t=rsvpTotals(list);const people=RK.reduce((a,k)=>a+t[k],0);
+  $('rsvpSum').innerHTML=list.length?'<b>'+list.length+' أسرة أكدت · '+people+' شخص</b><div class="muted">'+esc(countsText(t))+'</div>':'<p class="muted">ما أحد أكد للحين.</p>';
+  $('rsvpList').innerHTML=list.map((r,i)=>'<div class="sug"><div><b>'+esc(r.name)+'</b><div class="meta muted">'+esc(countsText(r))+'</div></div>'+(editable()?'<button class="sm ghost" data-ri="'+i+'">حذف</button>':'')+'</div>').join('');
+  $('rsvpApply').classList.toggle('hidden',!list.length);
+}
+$('rsvpCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(rsvpUrl());alertMsg('rsvpMsg','انسخ الرابط.')}catch(e){alertMsg('rsvpMsg',rsvpUrl())}});
+$('rsvpInvite').addEventListener('click',async()=>{
+  const txt='حياكم الله في *'+O.name+'*\nأكدوا حضوركم وكم شخص بيجي منكم من هالرابط، عشان يتجهز الأكل على عددكم:\n'+rsvpUrl();
+  try{await navigator.clipboard.writeText(txt);alertMsg('rsvpMsg','انسخت الدعوة.')}catch(e){alertMsg('rsvpMsg','ما قدرت أنسخ.')}
+});
+$('rsvpList').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-ri]');if(!b)return;const r=(O.rsvps||[])[+b.dataset.ri];if(!r)return;
+  needPin(async()=>{try{await rpc('delete_rsvp',{p_token:token,p_pin:pin,p_id:r.id});await load(true)}catch(err){alertMsg('rsvpMsg',errText(err))}});
+});
+// يحط عدد المؤكدين في خانات التعديل ويعيد الحساب
+$('rsvpApply').addEventListener('click',()=>needPin(()=>{
+  const t=rsvpTotals(O.rsvps||[]);
+  for(const k of RK){const el=$('editGrid').querySelector('[data-k="'+k+'"]');if(el)el.value=t[k]}
+  $('editBox').open=true;$('recalcBtn').click();
+  $('editBox').scrollIntoView({behavior:'smooth',block:'start'});
+}));
+
+const RKEY=()=>'rsvp_'+token;
+const myKey=()=>{try{return localStorage.getItem(RKEY())}catch(e){return null}};
+async function showRsvp(){
+  $('rsvpView').classList.remove('hidden');
+  try{const d=await rpc('get_outing',{p_token:token});$('r_title').textContent=d.name;document.title=d.name+' · تأكيد الحضور'}
+  catch(e){$('rsvpView').classList.add('hidden');$('errView').classList.remove('hidden');return}
+  const k=myKey();
+  if(k){try{const m=await rpc('get_my_rsvp',{p_token:token,p_edit_key:k});if(m){$('r_name').value=m.name;for(const x of RK)$('r_'+x).value=m[x];doneRsvp(m)}}catch(e){}}
+}
+function doneRsvp(m){$('rsvpForm').classList.add('hidden');$('r_done').classList.remove('hidden');$('r_doneTxt').textContent=m.name+': '+(countsText(m)||'بدون عدد')}
+$('r_edit').addEventListener('click',()=>{$('r_done').classList.add('hidden');$('rsvpForm').classList.remove('hidden')});
+$('rsvpForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const m={name:$('r_name').value.trim()};for(const k of RK)m[k]=Math.max(0,Math.min(60,parseInt($('r_'+k).value)||0));
+  if(!m.name){$('r_msg').textContent='اكتبوا اسم الأسرة.';return}
+  if(!RK.some(k=>m[k])){$('r_msg').textContent='اكتبوا عدد الحضور.';return}
+  $('r_btn').disabled=true;$('r_msg').textContent='';
+  try{const key=await rpc('submit_rsvp',{p_token:token,p_edit_key:myKey(),p_name:m.name,p_counts:m});try{localStorage.setItem(RKEY(),key)}catch(e){}doneRsvp(m)}
+  catch(err){$('r_msg').textContent=errText(err)}
+  $('r_btn').disabled=false;
+});
+
 /* boot */
-if(token){pin=loadPin(token);load(true);setInterval(()=>{if(!document.hidden)load(false)},10000)}
+const isRsvp=new URLSearchParams(location.search).get('r')==='1';
+if(token&&isRsvp)showRsvp();
+else if(token){pin=loadPin(token);load(true);setInterval(()=>{if(!document.hidden)load(false)},10000)}
 else $('newView').classList.remove('hidden');
 }
 </script>
