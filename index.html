@@ -49,6 +49,11 @@ button:disabled{opacity:.5;cursor:default}
 <section id="newView" class="hidden">
   <div class="hero"><h1 class="brand lg"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F1DFA8'/%3E%3Cstop offset='.5' stop-color='%23C6A055'/%3E%3Cstop offset='1' stop-color='%238E6A30'/%3E%3C/linearGradient%3E%3Cpattern id='s' width='8' height='6' patternUnits='userSpaceOnUse'%3E%3Crect width='8' height='6' fill='url%28%23g%29'/%3E%3Cpath d='M0 1 4 4 8 1' fill='none' stroke='%237E5E27' stroke-width='1.1'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath d='M32 4 58 32 32 60 6 32Z' fill='%231A120A'/%3E%3Cpath d='M32 8 54 32 32 56 10 32Z' fill='url%28%23s%29'/%3E%3Cpath d='M32 20 43 32 32 44 21 32Z' fill='%23EDEAE2' stroke='%237E5E27' stroke-width='1.4'/%3E%3Cpath d='M32 26 37 32 32 38 27 32Z' fill='%23C9C4B8'/%3E%3C/svg%3E" alt=""><span>عزبة</span></h1>
   <p class="muted" style="margin-bottom:0">اختاري نوع الطلعة وعددكم، وتطلع لكم قائمة المتطلبات والميزانية. بعدها ترسلين الرابط للمنظمين.</p></div>
+  <ol class="how">
+    <li><b>سوي الطلعة</b><span>عددكم التقريبي وأسعار الصواني والكراتين، ورقم سري للمنظمين.</span></li>
+    <li><b>أرسل رابط التأكيد</b><span>كل أسرة تكتب مين بيحضر منها، والعدد يتجمع لك.</span></li>
+    <li><b>اشترِ من القائمة</b><span>القائمة تنحسب على العدد المؤكد، وكل منظم يأشر على اللي اشتراه.</span></li>
+  </ol>
   <form id="newForm" novalidate>
     <div class="card">
       <h3>الطلعة</h3>
@@ -64,7 +69,7 @@ button:disabled{opacity:.5;cursor:default}
         <label>رجال<input id="f_men" type="number" min="0" value="0"></label>
         <label>أولاد فوق ١٠<input id="f_boys" type="number" min="0" value="0"></label>
         <label>نساء<input id="f_women" type="number" min="0" value="0"></label>
-        <label>مساعدات<input id="f_helpers" type="number" min="0" value="0"></label>
+        <label>عاملات<input id="f_helpers" type="number" min="0" value="0"></label>
         <label>أطفال من ٥ لـ ٩<input id="f_kids" type="number" min="0" value="0"></label>
         <label>أطفال تحت ٥<input id="f_toddlers" type="number" min="0" value="0"></label>
       </div>
@@ -107,6 +112,15 @@ button:disabled{opacity:.5;cursor:default}
 /* الشريط العلوي بلون البشت */
 .hero{position:relative;color:#F6F2E8;background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 7px),var(--bisht);margin:-20px calc(-1*max(4vw,14px)) 6px;padding:26px max(4vw,14px) 22px;padding-inline-start:max(4vw,14px);border-radius:0 0 26px 26px}
 .hero h1{color:#FBF8F2}
+.how{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px;counter-reset:s}
+.how li,.guide li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px;align-items:start}
+.how li::before,.guide li::before{content:counter(s);grid-row:span 2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;background:var(--soft);color:var(--ink)}
+.how span,.guide li span{color:var(--mute);font-size:14px}
+.guide ol{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:12px;counter-reset:s}
+.guide li.done::before{content:"✓";background:var(--ok);color:#fff}
+.guide li.now::before{background:var(--red);color:var(--btnInk)}
+.guide li.done b{color:var(--mute);text-decoration:line-through}
+.hint{margin:8px 0 0}
 .brand{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .brand img{width:26px;height:26px}
 .brand span{font-family:"Aref Ruqaa",serif;font-weight:700;font-size:22px;line-height:1;background:linear-gradient(180deg,#F1DFA8,#C6A055 55%,#A9813F);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -157,6 +171,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <p class="muted" id="barTxt" style="margin-bottom:0"></p>
   </div>
 
+  <div class="card guide" id="guide">
+    <div class="row"><h3 class="sp">خطوات الطلعة</h3><button class="sm ghost" id="guideHide">إخفاء</button></div>
+    <ol id="guideSteps"></ol>
+  </div>
+  <button class="sm ghost hidden" id="guideShow" style="margin-top:12px">كيف أستخدم عزبة؟</button>
+
   <div class="card" id="rsvpCard">
     <h3>تأكيد الحضور</h3>
     <p class="muted">أرسلي هالرابط للمعازيم، وكل أسرة تكتب مين بيحضر منها.</p>
@@ -178,6 +198,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <button data-f="m" aria-pressed="false">قسم الرجال</button>
     <button data-f="w" aria-pressed="false">قسم النساء</button>
   </div>
+  <p class="muted hint" id="tabHint"></p>
   <div class="row" style="margin-top:10px"><button class="ghost sm" id="copyBtn">نسخ قائمة المشتريات للواتساب</button><span class="muted" id="copyMsg" role="status"></span></div>
   <div id="list"></div>
 
@@ -225,7 +246,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     </div>
     <div class="row" style="margin-top:14px"><button type="submit" class="primary" id="r_btn">أكّد الحضور</button><span class="msg" id="r_msg" role="status"></span></div>
   </form>
-  <div class="card hidden" id="r_done"><h3>وصل تأكيدكم</h3><p id="r_doneTxt"></p><button class="ghost sm" id="r_edit">تعديل الرد</button></div>
+  <div class="card hidden" id="r_done"><h3>وصل تأكيدكم</h3><p id="r_doneTxt"></p><p class="muted">لو تغير عددكم، افتحوا نفس الرابط من نفس الجوال وعدلوا ردكم.</p><button class="ghost sm" id="r_edit">تعديل الرد</button></div>
 </section>
 
 <section id="errView" class="hidden"><h1>ما لقينا هالطلعة</h1><p class="muted">تأكدي من الرابط، أو <a href="./">ابدئي طلعة جديدة</a>.</p></section>
@@ -311,7 +332,7 @@ function buildItems(p){
   add('chargers','all','طوارئ','شواحن وتوصيلة كهرباء',1,'',0,'have');
   return out;
 }
-const FIELDS=[['men','رجال'],['boys','أولاد فوق ١٠'],['women','نساء'],['helpers','مساعدات'],['kids','أطفال ٥ لـ ٩'],['toddlers','أطفال تحت ٥'],['tray','سعر الصينية'],['wsize','حبات كرتون الماء'],['wprice','سعر كرتون الماء'],['psize','حبات كرتون الغازيات'],['pprice','سعر كرتون الغازيات'],['hospM','حلا وورق عنب للرجال'],['hospW','حلا وورق عنب للنساء'],['rent','إيجار الشاليه'],['payers','عدد الدافعين']];
+const FIELDS=[['men','رجال'],['boys','أولاد فوق ١٠'],['women','نساء'],['helpers','عاملات'],['kids','أطفال ٥ لـ ٩'],['toddlers','أطفال تحت ٥'],['tray','سعر الصينية'],['wsize','حبات كرتون الماء'],['wprice','سعر كرتون الماء'],['psize','حبات كرتون الغازيات'],['pprice','سعر كرتون الغازيات'],['hospM','حلا وورق عنب للرجال'],['hospW','حلا وورق عنب للنساء'],['rent','إيجار الشاليه'],['payers','عدد الدافعين']];
 function validParams(p){
   if(p.men+p.boys+p.women+p.helpers+p.kids<1)return 'اكتبي عدد الحضور.';
   if(!(p.tray>0))return 'اكتبي سعر صينية الرز.';
@@ -406,7 +427,7 @@ function render(){
   }).join('')||'<p class="muted" style="margin-top:16px">ما فيه بنود هنا.</p>';
   $('editGrid').innerHTML=FIELDS.map(([k,l])=>'<label>'+l+'<input type="number" min="0" data-k="'+k+'" value="'+esc(p[k]??(k.startsWith('hosp')?225:0))+'"></label>').join('')+
     '<label class="chk"><input type="checkbox" data-k="fruit"'+(p.fruit?' checked':'')+'>فواكه</label><label class="chk"><input type="checkbox" data-k="grill"'+(p.grill?' checked':'')+'>فيه شوي</label>';
-  renderSug();renderRsvp();
+  renderSug();renderRsvp();renderGuide();
 }
 
 $('list').addEventListener('click',async e=>{
@@ -502,6 +523,29 @@ $('aiList').addEventListener('click',e=>{
   if(b.dataset.a==='ok')needPin(()=>addSug([s]));
   else{suggestions=suggestions.filter(x=>x!==s);renderSug()}
 });
+
+/* ---------- guide ---------- */
+const HINTS={shop:'هذي البنود اللي تنشرى بس. اضغطي المربع جنب الصنف لما تشترينه، ويتحدث عند كل المنظمين.',
+  all:'كل البنود. افتحي التعديل وغيري حالة البند: نشتريه، أو عندنا (يجي من البيت)، أو يوفره المكان.',
+  m:'بنود قسم الرجال، والبنود المشتركة بين القسمين.',w:'بنود قسم النساء والأطفال، والبنود المشتركة بين القسمين.'};
+const GKEY=()=>'guide_hidden_'+token;
+function renderGuide(){
+  const list=O.rsvps||[];const p=O.params||{};
+  const same=list.length&&['men','boys','women','helpers','kids','toddlers'].every(k=>(+p[k]||0)===list.reduce((a,r)=>a+(+r[k]||0),0));
+  const anyBought=O.items.some(i=>i.bought);
+  const steps=[
+    ['أرسلي رابط التأكيد للقروب','اضغطي "نسخ رابط التأكيد" أو "نسخ دعوة للواتساب" تحت.',list.length>0,list.length?'أكدت '+list.length+' أسرة.':''],
+    ['اعتمدي عدد المؤكدين','لما يكتمل التأكيد، اضغطي "اعتمد عدد المؤكدين" عشان تنحسب القائمة والحصص على العدد الصحيح.',!!same,''],
+    ['افتحي التعديل بالرقم السري','من الزر فوق. بدونه تقدرين تشوفين بس، ما تقدرين تأشرين أو تعدلين.',editable(),''],
+    ['انسخي قائمة المشتريات للمنظمين','وكل واحد يأشر على اللي اشتراه، فتتحدث القائمة عند الكل.',anyBought,'']];
+  let now=steps.findIndex(x=>!x[2]);
+  $('guideSteps').innerHTML=steps.map((x,i)=>'<li class="'+(x[2]?'done':(i===now?'now':''))+'"><b>'+x[0]+'</b><span>'+(x[2]&&x[3]?x[3]:x[1])+'</span></li>').join('');
+  let hidden=false;try{hidden=localStorage.getItem(GKEY())==='1'}catch(e){}
+  $('guide').classList.toggle('hidden',hidden);$('guideShow').classList.toggle('hidden',!hidden);
+  $('tabHint').textContent=HINTS[filter]||'';
+}
+$('guideHide').addEventListener('click',()=>{try{localStorage.setItem(GKEY(),'1')}catch(e){}renderGuide()});
+$('guideShow').addEventListener('click',()=>{try{localStorage.removeItem(GKEY())}catch(e){}renderGuide()});
 
 /* ---------- RSVP ---------- */
 const RK=['men','boys','women','helpers','kids','toddlers'];
