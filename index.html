@@ -90,6 +90,12 @@ dialog{border:0;border-radius:16px;padding:20px;background:var(--card);color:var
 dialog::backdrop{background:rgba(0,0,0,.45)}
 @media(max-width:560px){.top{grid-template-columns:minmax(0,1fr)}}
 .big{font-size:clamp(28px,6vw,40px)}
+.qbig{font:600 34px/1.2 "Readex Pro",system-ui;color:var(--num);margin:4px 0}
+.chip{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--soft,#F4EEE2);color:var(--ink,#20170D);margin-inline-start:6px;white-space:nowrap}
+.chip.ok{background:var(--ok);color:#fff}
+.spentIn{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:8px;color:var(--muted,#75685A)}
+.spentIn input{width:96px;min-height:34px;padding:4px 8px}
+.payinfo{white-space:pre-wrap;background:var(--soft,#F4EEE2);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -105,6 +111,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <li><b>أرسلي رابط التأكيد</b><span>كل أسرة تكتب مين بيحضر منها، والعدد يتجمع لك.</span></li>
     <li><b>اشتري من القائمة</b><span>القائمة تنحسب على العدد المؤكد، وكل منظم يأشر على اللي اشتراه.</span></li>
   </ol>
+  <div class="card" id="planCard">
+    <h3>خططي طلعتك بجملة</h3>
+    <p class="muted">اكتبي وصف طلعتكم بكلامك، ويعبي المساعد العدد والخيارات تحت ويقترح البنود الخاصة فيها. بعدها راجعي الأرقام وعدلي اللي تبين.</p>
+    <textarea id="planText" maxlength="600" placeholder="شاليه الخميس، تقريبًا ١٥ رجال و٢٠ نساء و١٠ أطفال، بنشوي ونطوّل للفجر"></textarea>
+    <div class="row" style="margin-top:10px"><button type="button" class="primary" id="planBtn">خطط لي</button><span class="msg" id="planMsg" role="status"></span></div>
+    <div id="planOut"></div>
+  </div>
   <form id="newForm" novalidate>
     <div class="card">
       <h3>الطلعة</h3>
@@ -180,9 +193,14 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div id="rsvpList"></div>
     <div class="row" style="margin-top:12px"><button class="ghost" id="rsvpApply">اعتمد عدد المؤكدين في الحسبة</button></div>
     <div id="shareBox" class="hidden" style="margin-top:18px">
-      <h3>حصة كل أسرة</h3>
+      <h3>القطية</h3>
       <p class="muted" id="shareNote"></p>
+      <div id="qSum"></div>
       <div id="shareList"></div>
+      <div class="edit-only" style="margin-top:14px">
+        <label>بيانات التحويل اللي تشوفها الأسر<textarea id="payInfo" maxlength="300" placeholder="الآيبان واسم صاحب الحساب" style="min-height:64px"></textarea></label>
+        <div class="row" style="margin-top:8px"><button class="sm ghost" id="paySave">حفظ بيانات التحويل</button><label class="chk"><input type="checkbox" id="rentPaid">دفعت الإيجار</label></div>
+      </div>
       <div class="row" style="margin-top:10px"><button class="sm ghost" id="shareCopy">نسخ الحصص للواتساب</button><span class="muted" id="shareMsg" role="status"></span></div>
     </div>
   </div>
@@ -241,6 +259,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="row" style="margin-top:14px"><button type="submit" class="primary" id="r_btn">أكّد الحضور</button><span class="msg" id="r_msg" role="status"></span></div>
   </form>
   <div class="card hidden" id="r_done"><h3>وصل تأكيدكم</h3><p id="r_doneTxt"></p><p class="muted">لو تغير عددكم، افتحوا نفس الرابط من نفس الجوال وعدلوا ردكم.</p><button class="ghost sm" id="r_edit">تعديل الرد</button></div>
+  <div class="card hidden" id="r_pay">
+    <h3>حصتكم في القطية</h3>
+    <div class="qbig" id="r_amt"></div>
+    <p class="muted" id="r_amtNote"></p>
+    <div id="r_payInfo"></div>
+    <div class="row" style="margin-top:12px"><button class="primary" id="r_claim">حوّلنا</button><span class="msg" id="r_payMsg" role="status"></span></div>
+  </div>
 </section>
 
 <section id="errView" class="hidden"><h1>ما لقينا هالطلعة</h1><p class="muted">تأكدي من الرابط، أو <a href="./">ابدئي طلعة جديدة</a>.</p></section>
@@ -343,14 +368,38 @@ $('newForm').addEventListener('submit',async e=>{
   const pin=$('f_pin').value.trim();if(!/^\d{4}$/.test(pin)){$('newMsg').textContent=ERR.pin_format;return}
   $('createBtn').disabled=true;$('newMsg').textContent='';
   try{
-    const token=await rpc('create_outing',{p_name:$('f_name').value.trim()||'طلعة العايلة',p_kind:'chalet',p_pin:pin,p_params:p,p_items:buildItems(p)});
+    const token=await rpc('create_outing',{p_name:$('f_name').value.trim()||'طلعة العايلة',p_kind:'chalet',p_pin:pin,p_params:p,p_items:buildItems(p).concat(PLAN_EXTRAS.map(toItem))});
     savePin(token,pin);location.search='?t='+encodeURIComponent(token);
   }catch(err){$('newMsg').textContent=errText(err);$('createBtn').disabled=false}
 });
 
+/* AI planner: one sentence fills the form, the rules still compute the quantities */
+let PLAN_EXTRAS=[];
+function renderPlan(notes){
+  $('planOut').innerHTML=(notes?'<p class="muted" style="margin-top:10px">'+esc(notes)+'</p>':'')+
+    (PLAN_EXTRAS.length?'<p style="margin:12px 0 4px"><b>بنود خاصة بطلعتكم</b> <span class="muted">تنضاف للقائمة مع الأساسيات</span></p>'+
+    PLAN_EXTRAS.map((x,i)=>'<div class="sug"><div><b>'+esc(x.name)+'</b>'+(x.status==='have'?'<span class="tag">من البيت</span>':'')+'<div class="meta muted">'+esc(x.qty)+' '+esc(x.unit)+(x.reason?' · '+esc(x.reason):'')+'</div></div><button type="button" class="sm ghost" data-pi="'+i+'">شيل</button></div>').join(''):'');
+}
+$('planOut').addEventListener('click',e=>{const b=e.target.closest('button[data-pi]');if(!b)return;PLAN_EXTRAS.splice(+b.dataset.pi,1);renderPlan('')});
+$('planBtn').addEventListener('click',async()=>{
+  const d=$('planText').value.trim();if(d.length<5){$('planMsg').textContent='اكتبي وصف الطلعة.';return}
+  $('planBtn').disabled=true;$('planMsg').textContent='يخطط…';
+  try{
+    const r=await fetch(SB_URL+'/functions/v1/suggest',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({mode:'plan',description:d})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||'ai');
+    const pl=j.plan||{};
+    for(const k of ['men','boys','women','helpers','kids','toddlers'])$('f_'+k).value=pl[k]||0;
+    $('f_grill').checked=!!pl.grill;$('f_fruit').checked=!!pl.fruit;
+    if(pl.name&&!$('f_name').value.trim())$('f_name').value=pl.name;
+    PLAN_EXTRAS=j.items||[];renderPlan(j.notes||'');
+    $('planMsg').textContent='عبّيت العدد والخيارات. راجعيها وأكملي الأسعار والرقم السري.';
+  }catch(err){$('planMsg').textContent='التخطيط ما يشتغل الحين، عبي العدد بنفسك.'}
+  $('planBtn').disabled=false;
+});
+
 /* ---------- outing view ---------- */
 const token=new URLSearchParams(location.search).get('t');
-let O=null,pin=null,filter='shop',lastStamp='',busy=false,suggestions=[];
+let O=null,pin=null,filter='shop',lastStamp='',busy=false,suggestions=[],PAY={};
 function savePin(t,p){try{sessionStorage.setItem('pin_'+t,p)}catch(e){}}
 function loadPin(t){try{return sessionStorage.getItem('pin_'+t)}catch(e){return null}}
 const editable=()=>!!pin;
@@ -359,7 +408,9 @@ async function load(force){
   if(busy)return;
   try{
     const d=await rpc('get_outing',{p_token:token});
-    if(force||d.updated_at!==lastStamp){O=d;lastStamp=d.updated_at;render()}
+    if(force||d.updated_at!==lastStamp){
+      if(pin){try{const pp=await rpc('get_payments',{p_token:token,p_pin:pin});PAY={};if(Array.isArray(pp))for(const x of pp)PAY[x.id]=x}catch(e){}}
+      O=d;lastStamp=d.updated_at;render()}
   }catch(err){if(!O){$('errView').classList.remove('hidden');$('outView').classList.add('hidden')}}
 }
 const secName={m:'رجال',w:'نساء',all:'مشترك'};
@@ -377,7 +428,7 @@ function groupItems(items){
     for(const i of its){const lab=i.section==='m'?'رجال':i.section==='w'?'نساء':(isTr?'احتياط':'مشترك');parts[lab]=(parts[lab]||0)+ +i.qty}
     return {its,name:isTr?'صواني رز':main.name,cat:CATS.includes(main.cat)?main.cat:'أخرى',unit:main.unit,status:main.status,
       qty:its.reduce((a,i)=>a+ +i.qty,0),parts,cost:its.reduce((a,i)=>a+i.qty*i.price,0),
-      bought:its.every(i=>i.bought),ai:its.some(i=>i.source==='ai'),custom:its.every(i=>i.source!=='rule'),
+      bought:its.every(i=>i.bought),spent:its.reduce((a,i)=>a+(i.bought?(i.spent!=null?+i.spent:i.qty*i.price):0),0),ai:its.some(i=>i.source==='ai'),custom:its.every(i=>i.source!=='rule'),
       note:isTr&&its.some(i=>/^extra/.test(i.key||''))?'شامل صينية للضيوف المفاجئين لكل قسم':''};
   });
 }
@@ -391,13 +442,19 @@ function render(){
   $('o_sub').textContent='شاليه · رجال '+((p.men||0)+(p.boys||0))+' · نساء وأطفال '+((p.women||0)+(p.helpers||0)+(p.kids||0))+(p.toddlers?' · تحت ٥ سنين '+p.toddlers:'');
   const live=O.items.filter(i=>+i.qty>0);
   const buy=live.filter(i=>i.status==='buy');
-  const total=buy.reduce((a,i)=>a+i.qty*i.price,0)+(p.rent||0);
-  const spent=buy.filter(i=>i.bought).reduce((a,i)=>a+i.qty*i.price,0);
+  const rent=+p.rent||0;
+  const total=buy.reduce((a,i)=>a+i.qty*i.price,0)+rent;
+  // actual money out: what was paid for each bought item, plus the rent once it is paid
+  const spent=buy.filter(i=>i.bought).reduce((a,i)=>a+(i.spent!=null?+i.spent:i.qty*i.price),0)+(p.rentPaid?rent:0);
+  const left=buy.filter(i=>!i.bought).reduce((a,i)=>a+i.qty*i.price,0)+(p.rentPaid?0:rent);
   const buyG=groupItems(buy);const doneN=buyG.filter(G=>G.bought).length;
-  const per=Math.ceil(total/Math.max(1,p.payers||1)/5)*5;
-  $('sum').innerHTML=[['الميزانية التقديرية',sar(total)],['على كل دافع ('+(p.payers||1)+')',sar(per)],['انشرى',sar(spent)],['باقي نشتري',sar(total-spent-(p.rent||0))]].map(([k,v])=>'<div><span class="muted">'+k+'</span><b>'+v+'</b></div>').join('');
+  const collected=Object.values(PAY).reduce((a,x)=>a+(x.paid?+x.amount||0:0),0);
+  const cards=editable()&&(O.rsvps||[]).length
+    ?[['الميزانية التقديرية',sar(total)],['المحصّل من القطية',sar(collected)],['انصرف',sar(spent)],collected-spent>=0?['الباقي في القطية',sar(collected-spent)]:['دفعه المنظم من جيبه',sar(spent-collected)]]
+    :[['الميزانية التقديرية',sar(total)],['انصرف',sar(spent)],['باقي نشتري',sar(left)],(O.rsvps||[]).length?['أسر أكدت',String(O.rsvps.length)]:['على كل دافع ('+(p.payers||1)+')',sar(Math.ceil(total/Math.max(1,p.payers||1)/5)*5)]];
+  $('sum').innerHTML=cards.map(([k,v])=>'<div><span class="muted">'+k+'</span><b>'+v+'</b></div>').join('');
   $('barFill').style.width=(buyG.length?doneN/buyG.length*100:0)+'%';
-  $('barTxt').textContent='انشرى '+doneN+' من '+buyG.length+' صنف'+(p.rent?' · الميزانية تشمل إيجار '+sar(p.rent):'');
+  $('barTxt').textContent='انشرى '+doneN+' من '+buyG.length+' صنف'+(rent?' · الإيجار '+sar(rent)+(p.rentPaid?' انصرف':' ضمن الميزانية'):'');
   $('lockBtn').textContent=editable()?'قفل التعديل':'فتح التعديل';
   document.querySelectorAll('.edit-only').forEach(el=>el.classList.toggle('hidden',!editable()));
   let items=live;
@@ -416,7 +473,8 @@ function render(){
         '<div class="qty">'+esc(fq(G.qty))+'<small>'+esc(G.unit)+'</small></div>'+
         '<div class="meta">'+(showParts?'<span class="parts">'+esc(pt)+'</span>':'')+(G.note?'<br>'+esc(G.note):'')+(isBuy?'':(showParts?' · ':'')+stName[G.status])+'</div>'+
         (ed&&filter!=='shop'?'<div class="st">'+['buy','have','venue'].map(x=>'<button data-act="st" data-s="'+x+'" aria-pressed="'+(G.status===x)+'">'+stName[x]+'</button>').join('')+(G.custom?'<button data-act="del">حذف</button>':'')+'</div>':'')+
-        '</div><div class="pr">'+(isBuy&&G.cost?sar(G.cost):'')+'</div></div>';
+        (isBuy&&G.bought&&ed?'<div class="spentIn"><span>دفعت</span><input type="number" min="0" step="0.25" inputmode="decimal" aria-label="المبلغ المدفوع فعليًا لـ '+esc(G.name)+'" data-spent="'+ix+'" value="'+fq(G.spent)+'"><span>ر.س</span></div>':'')+
+        '</div><div class="pr">'+(isBuy?(G.bought?sar(G.spent):(G.cost?sar(G.cost):'')):'')+'</div></div>';
     }).join('')+'</div>';
   }).join('')||'<p class="muted" style="margin-top:16px">ما فيه بنود هنا.</p>';
   $('editGrid').innerHTML=FIELDS.map(([k,l])=>'<label>'+l+'<input type="number" min="0" data-k="'+k+'" value="'+esc(p[k]??(k.startsWith('hosp')?225:0))+'"></label>').join('')+
@@ -430,10 +488,20 @@ $('list').addEventListener('click',async e=>{
   busy=true;b.disabled=true;
   const each=(fields)=>Promise.all(G.its.map(i=>rpc('set_item',{p_token:token,p_pin:pin,p_id:i.id,p_fields:fields})));
   try{
-    if(b.dataset.act==='buy'){const v=!G.bought;G.its.forEach(i=>i.bought=v);render();await each({bought:v})}
+    if(b.dataset.act==='buy'){
+      // ticking an item records its estimated cost as paid; the organizer corrects it in the "دفعت" box
+      const v=!G.bought;G.its.forEach(i=>{i.bought=v;i.spent=v?i.qty*i.price:null});render();
+      await Promise.all(G.its.map(i=>rpc('set_item',{p_token:token,p_pin:pin,p_id:i.id,p_fields:{bought:v,spent:v?i.qty*i.price:null}})))}
     else if(b.dataset.act==='st'){const v=b.dataset.s;G.its.forEach(i=>i.status=v);render();await each({status:v})}
     else if(b.dataset.act==='del'){const ids=new Set(G.its.map(i=>i.id));O.items=O.items.filter(i=>!ids.has(i.id));render();await Promise.all([...ids].map(id=>rpc('delete_item',{p_token:token,p_pin:pin,p_id:id})))}
   }catch(err){alertMsg('copyMsg',errText(err))}
+  busy=false;load(true);
+});
+$('list').addEventListener('change',async e=>{
+  const inp=e.target.closest('input[data-spent]');if(!inp||!editable())return;
+  const G=GROUPS[+inp.dataset.spent];if(!G)return;const v=Math.max(0,parseFloat(inp.value)||0);
+  busy=true;
+  try{await Promise.all(G.its.map((i,n)=>rpc('set_item',{p_token:token,p_pin:pin,p_id:i.id,p_fields:{spent:n===0?v:0}})))}catch(err){alertMsg('copyMsg',errText(err))}
   busy=false;load(true);
 });
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
@@ -451,13 +519,13 @@ $('copyBtn').addEventListener('click',async()=>{
 });
 
 /* pin */
-$('lockBtn').addEventListener('click',()=>{if(editable()){pin=null;try{sessionStorage.removeItem('pin_'+token)}catch(e){}render();return}$('pinIn').value='';$('pinMsg').textContent='';$('pinDlg').showModal();$('pinIn').focus()});
+$('lockBtn').addEventListener('click',()=>{if(editable()){pin=null;PAY={};try{sessionStorage.removeItem('pin_'+token)}catch(e){}render();return}$('pinIn').value='';$('pinMsg').textContent='';$('pinDlg').showModal();$('pinIn').focus()});
 $('pinCancel').addEventListener('click',()=>{pendingAdd=null;$('pinDlg').close()});
 $('pinForm').addEventListener('submit',async e=>{
   e.preventDefault();const v=$('pinIn').value.trim();
   if(!/^\d{4}$/.test(v)){$('pinMsg').textContent=ERR.pin_format;return}
   $('pinOk').disabled=true;
-  try{const ok=await rpc('verify_pin',{p_token:token,p_pin:v});if(ok){pin=v;savePin(token,v);$('pinDlg').close();render();if(pendingAdd){const f=pendingAdd;pendingAdd=null;f()}}else $('pinMsg').textContent=ERR.bad_pin}
+  try{const ok=await rpc('verify_pin',{p_token:token,p_pin:v});if(ok){pin=v;savePin(token,v);$('pinDlg').close();await load(true);if(pendingAdd){const f=pendingAdd;pendingAdd=null;f()}}else $('pinMsg').textContent=ERR.bad_pin}
   catch(err){$('pinMsg').textContent=errText(err)}
   $('pinOk').disabled=false;
 });
@@ -533,7 +601,8 @@ function renderGuide(){
     ['أرسلي رابط التأكيد للقروب','اضغطي "نسخ رابط التأكيد" أو "نسخ دعوة للواتساب" تحت.',list.length>0,list.length?'أكدت '+list.length+' أسرة.':''],
     ['اعتمدي عدد المؤكدين','لما يكتمل التأكيد، اضغطي "اعتمد عدد المؤكدين في الحسبة" عشان تنحسب القائمة والحصص على العدد الصحيح.',!!same,''],
     ['افتحي التعديل بالرقم السري','من الزر فوق. بدونه تقدرين تشوفين بس، ما تقدرين تأشرين أو تعدلين.',editable(),''],
-    ['انسخي قائمة المشتريات للمنظمين','وكل واحد يأشر على اللي اشتراه، فتتحدث القائمة عند الكل.',anyBought,'']];
+    ['انسخي قائمة المشتريات للمنظمين','وكل واحد يأشر على اللي اشتراه ويكتب كم دفع، فينخصم من القطية.',anyBought,''],
+    ['تابعي القطية','اكتبي بيانات التحويل في قسم القطية، وأكدي دفع كل أسرة لما يوصلك تحويلها.',list.length>0&&list.every(r=>PAY[r.id]&&PAY[r.id].paid),'']];
   let now=steps.findIndex(x=>!x[2]);
   $('guideSteps').innerHTML=steps.map((x,i)=>'<li class="'+(x[2]?'done':(i===now?'now':''))+'"><b>'+x[0]+'</b><span>'+(x[2]&&x[3]?x[3]:x[1])+'</span></li>').join('');
   let hidden=false;try{hidden=localStorage.getItem(GKEY())==='1'}catch(e){}
@@ -559,23 +628,50 @@ function renderRsvp(){
 // الإيجار ينقسم بالتساوي على الكبار (الرجال والنساء)، والأكل والمشروبات والضيافة بالحصص:
 // اللي عمره ١٠ وفوق والعاملة نفر كامل، والطفل من ٥ لـ ٩ نص نفر، وتحت ٥ ما ينحسب. الأهل يدفعون عن عيالهم وعاملاتهم
 let SHARES=[];
-function renderShares(list){
-  const p=O.params||{};const rent=+p.rent||0;
-  const consum=O.items.filter(i=>i.status==='buy'&&+i.qty>0).reduce((a,i)=>a+i.qty*i.price,0);
+function computeShares(D){
+  const list=D.rsvps||[];const p=D.params||{};const rent=+p.rent||0;
+  const consum=(D.items||[]).filter(i=>i.status==='buy'&&+i.qty>0).reduce((a,i)=>a+i.qty*i.price,0);
   const units=r=>(+r.men||0)+(+r.boys||0)+(+r.women||0)+(+r.helpers||0)+0.5*(+r.kids||0);
   const adults=r=>(+r.men||0)+(+r.women||0);
   const U=list.reduce((a,r)=>a+units(r),0),A=list.reduce((a,r)=>a+adults(r),0);
-  $('shareBox').classList.toggle('hidden',!list.length||!U);
-  if(!list.length||!U)return;
+  if(!list.length||!U)return null;
   const perUnit=consum/U,perAdult=A?rent/A:0;
-  SHARES=list.map(r=>({name:r.name,amt:Math.ceil((adults(r)*perAdult+units(r)*perUnit)/5)*5}));
-  const same=sameAsRsvp(p,list);
-  $('shareNote').textContent='النفر '+sar(perUnit)+'، والطفل من ٥ لـ ٩ نص نفر، وتحت ٥ ما ينحسب'+(rent?'، وعلى كل كبير '+sar(perAdult)+' من الإيجار':'')+'.'+(same?'':' العدد في الحسبة غير عن المؤكدين، اعتمدي عدد المؤكدين عشان تطلع الحصص صح.');
-  $('shareList').innerHTML=SHARES.map(x=>'<div class="sug"><b>'+esc(x.name)+'</b><b style="white-space:nowrap">'+sar(x.amt)+'</b></div>').join('')+
-    '<div class="sug"><span class="muted">المجموع</span><b style="white-space:nowrap">'+sar(SHARES.reduce((a,x)=>a+x.amt,0))+'</b></div>';
+  return {perUnit,perAdult,rent,same:sameAsRsvp(p,list),
+    shares:list.map(r=>({id:r.id,name:r.name,amt:Math.ceil((adults(r)*perAdult+units(r)*perUnit)/5)*5}))};
 }
+function renderShares(list){
+  const c=computeShares(O);
+  $('shareBox').classList.toggle('hidden',!c);
+  if(!c)return;
+  SHARES=c.shares;const ed=editable();const p=O.params||{};
+  $('shareNote').textContent='النفر '+sar(c.perUnit)+'، والطفل من ٥ لـ ٩ نص نفر، وتحت ٥ ما ينحسب'+(c.rent?'، وعلى كل كبير '+sar(c.perAdult)+' من الإيجار':'')+'. كل أسرة تشوف حصتها في رابط التأكيد.'+(c.same?'':' العدد في الحسبة غير عن المؤكدين، اعتمدي عدد المؤكدين عشان تطلع الحصص صح.');
+  const due=SHARES.reduce((a,x)=>a+x.amt,0);
+  if(ed){
+    const paidN=SHARES.filter(x=>PAY[x.id]&&PAY[x.id].paid).length;
+    const got=SHARES.reduce((a,x)=>a+(PAY[x.id]&&PAY[x.id].paid?+PAY[x.id].amount||0:0),0);
+    $('qSum').innerHTML='<div class="sug"><b>المحصّل '+sar(got)+' من '+sar(due)+'</b><span class="muted">'+'دفعت '+paidN+' من '+SHARES.length+'</span></div>';
+  }else $('qSum').innerHTML='';
+  $('shareList').innerHTML=SHARES.map((x,i)=>{
+    const st=PAY[x.id]||{};
+    const chip=!ed?'':st.paid?'<span class="chip ok">دفعوا ✓</span>':st.claimed?'<span class="chip">يقولون حوّلوا</span>':'';
+    const btn=!ed?'':'<button class="sm '+(st.paid?'ghost':'')+'" data-pay="'+i+'">'+(st.paid?'تراجع':'دفعوا')+'</button>';
+    return '<div class="sug"><div><b>'+esc(x.name)+'</b>'+chip+'</div><div class="row" style="gap:10px"><b style="white-space:nowrap">'+sar(x.amt)+'</b>'+btn+'</div></div>';
+  }).join('')+'<div class="sug"><span class="muted">المجموع</span><b style="white-space:nowrap">'+sar(due)+'</b></div>';
+  if(document.activeElement!==$('payInfo'))$('payInfo').value=p.payInfo||'';
+  $('rentPaid').checked=!!p.rentPaid;$('rentPaid').closest('label').classList.toggle('hidden',!c.rent);
+}
+$('shareList').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-pay]');if(!b)return;const x=SHARES[+b.dataset.pay];if(!x)return;
+  needPin(async()=>{const now=!(PAY[x.id]&&PAY[x.id].paid);b.disabled=true;
+    try{await rpc('set_paid',{p_token:token,p_pin:pin,p_id:x.id,p_paid:now,p_amount:x.amt});await load(true)}catch(err){alertMsg('shareMsg',errText(err))}});
+});
+$('paySave').addEventListener('click',()=>needPin(async()=>{
+  try{await rpc('set_extra',{p_token:token,p_pin:pin,p_fields:{payInfo:$('payInfo').value.trim()}});alertMsg('shareMsg','انحفظت بيانات التحويل.');await load(true)}catch(err){alertMsg('shareMsg',errText(err))}}));
+$('rentPaid').addEventListener('change',()=>needPin(async()=>{
+  try{await rpc('set_extra',{p_token:token,p_pin:pin,p_fields:{rentPaid:$('rentPaid').checked}});await load(true)}catch(err){alertMsg('shareMsg',errText(err))}}));
 $('shareCopy').addEventListener('click',async()=>{
-  const txt='*'+O.name+'* · حصة كل أسرة في القطية\n\n'+SHARES.map(x=>'- '+x.name+': '+sar(x.amt)).join('\n')+'\n\nاللي عمره ١٠ وفوق والعاملات نفر كامل، والطفل من ٥ لـ ٩ نص نفر، وتحت ٥ ما ينحسب.';
+  const pi=(O.params||{}).payInfo;
+  const txt='*'+O.name+'* · حصة كل أسرة في القطية\n\n'+SHARES.map(x=>'- '+x.name+': '+sar(x.amt)).join('\n')+'\n\nاللي عمره ١٠ وفوق والعاملات نفر كامل، والطفل من ٥ لـ ٩ نص نفر، وتحت ٥ ما ينحسب.'+(pi?'\n\nالتحويل على:\n'+pi:'')+'\n\nبعد التحويل اضغطوا «حوّلنا» من رابط التأكيد:\n'+rsvpUrl();
   try{await navigator.clipboard.writeText(txt);alertMsg('shareMsg','انسخت.')}catch(e){alertMsg('shareMsg','ما قدرت أنسخ.')}
 });
 $('rsvpCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(rsvpUrl());alertMsg('rsvpMsg','انسخ رابط التأكيد.')}catch(e){alertMsg('rsvpMsg',rsvpUrl())}});
@@ -597,14 +693,34 @@ $('rsvpApply').addEventListener('click',()=>needPin(()=>{
 
 const RKEY=()=>'rsvp_'+token;
 const myKey=()=>{try{return localStorage.getItem(RKEY())}catch(e){return null}};
+let RD=null,ME=null;
 async function showRsvp(){
   $('rsvpView').classList.remove('hidden');
-  try{const d=await rpc('get_outing',{p_token:token});$('r_title').textContent=d.name;document.title=d.name+' · تأكيد الحضور'}
+  try{RD=await rpc('get_outing',{p_token:token});$('r_title').textContent=RD.name;document.title=RD.name+' · تأكيد الحضور'}
   catch(e){$('rsvpView').classList.add('hidden');$('errView').classList.remove('hidden');return}
   const k=myKey();
-  if(k){try{const m=await rpc('get_my_rsvp',{p_token:token,p_edit_key:k});if(m){$('r_name').value=m.name;for(const x of RK)$('r_'+x).value=m[x];doneRsvp(m)}}catch(e){}}
+  if(k){try{const m=await rpc('get_my_rsvp',{p_token:token,p_edit_key:k});if(m){$('r_name').value=m.name;for(const x of RK)$('r_'+x).value=m[x];ME=m;doneRsvp(m)}}catch(e){}}
 }
-function doneRsvp(m){$('rsvpForm').classList.add('hidden');$('r_done').classList.remove('hidden');$('r_doneTxt').textContent=m.name+': '+(countsText(m)||'بدون عدد')}
+function doneRsvp(m){$('rsvpForm').classList.add('hidden');$('r_done').classList.remove('hidden');$('r_doneTxt').textContent=m.name+': '+(countsText(m)||'بدون عدد');renderMyPay()}
+// the family sees its own share, the transfer details and can say it has transferred
+function renderMyPay(){
+  const c=RD&&ME&&ME.id?computeShares(RD):null;const mine=c&&c.shares.find(x=>x.id===ME.id);
+  $('r_pay').classList.toggle('hidden',!mine);if(!mine)return;
+  $('r_amt').textContent=sar(mine.amt);
+  $('r_amtNote').textContent=c.same?'محسوبة على عدد المؤكدين.':'تقديرية، وتتأكد لما يعتمد المنظم عدد المؤكدين.';
+  const pi=(RD.params||{}).payInfo;
+  $('r_payInfo').innerHTML=pi?'<div class="muted" style="margin-top:6px">التحويل على:</div><div class="payinfo">'+esc(pi)+'</div>':'<p class="muted">بيانات التحويل توصلكم من المنظم.</p>';
+  const b=$('r_claim');
+  if(ME.paid){b.textContent='وصل تحويلكم ✓';b.disabled=true;b.classList.add('ghost')}
+  else if(ME.claimed){b.textContent='بانتظار تأكيد المنظم · تراجع';b.disabled=false;b.classList.add('ghost')}
+  else{b.textContent='حوّلنا';b.disabled=false;b.classList.remove('ghost')}
+}
+$('r_claim').addEventListener('click',async()=>{
+  if(!ME||ME.paid)return;const v=!ME.claimed;$('r_claim').disabled=true;
+  try{const r=await rpc('claim_paid',{p_token:token,p_edit_key:myKey(),p_claimed:v});if(r==='ok'){ME.claimed=v;alertMsg('r_payMsg',v?'وصل خبر التحويل للمنظم.':'')}}
+  catch(err){$('r_payMsg').textContent=errText(err)}
+  renderMyPay();
+});
 $('r_edit').addEventListener('click',()=>{$('r_done').classList.add('hidden');$('rsvpForm').classList.remove('hidden')});
 $('rsvpForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -612,7 +728,9 @@ $('rsvpForm').addEventListener('submit',async e=>{
   if(!m.name){$('r_msg').textContent='اكتبوا اسم الأسرة.';return}
   if(!RK.some(k=>m[k])){$('r_msg').textContent='اكتبوا عدد الحضور.';return}
   $('r_btn').disabled=true;$('r_msg').textContent='';
-  try{const key=await rpc('submit_rsvp',{p_token:token,p_edit_key:myKey(),p_name:m.name,p_counts:m});try{localStorage.setItem(RKEY(),key)}catch(e){}doneRsvp(m)}
+  try{const key=await rpc('submit_rsvp',{p_token:token,p_edit_key:myKey(),p_name:m.name,p_counts:m});try{localStorage.setItem(RKEY(),key)}catch(e){}
+    try{[RD,ME]=await Promise.all([rpc('get_outing',{p_token:token}),rpc('get_my_rsvp',{p_token:token,p_edit_key:key})])}catch(e){}
+    doneRsvp(ME||m)}
   catch(err){$('r_msg').textContent=errText(err)}
   $('r_btn').disabled=false;
 });

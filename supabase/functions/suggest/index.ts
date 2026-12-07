@@ -1,5 +1,5 @@
-// Suggests extra outing items from a free-text description.
-// Gemini first, Groq as fallback. Requires a valid outing token so only people with a link can call it.
+// Two jobs: plan a new outing from one sentence (mode: 'plan'), and suggest missing items for an existing outing.
+// Gemini first, Groq as fallback. Suggestions need a valid outing token.
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -17,7 +17,18 @@ status: buy للي ينشرى عادة (حفاضات، مناديل مبللة،
 {"items":[{"name":"اسم قصير","section":"m|w|all","cat":"تصنيف","status":"buy|have","qty":1,"unit":"حبة","price":0,"reason":"سبب قصير"}]}
 بحد أقصى 6 بنود، وكميات واقعية لعدد الحضور. price تقدير بالريال السعودي للوحدة، أو 0 إذا ما تعرف أو كان have.`;
 
-async function gemini(prompt: string): Promise<string> {
+const PLAN = `أنت مخطط طلعات عائلية سعودية. المنظم يكتب وصف طلعته بكلامه، وأنت تحوله لخطة تعبي نموذج الطلعة.
+استخرج الأعداد: men رجال، boys أولاد من 10 سنين وفوق، women نساء وبنات من 10 وفوق، helpers عاملات، kids أطفال من 5 لـ 9، toddlers أطفال تحت 5.
+لو ذكر عدد إجمالي بدون تفصيل، وزعه توزيعًا معقولًا لعائلة سعودية واذكر افتراضك في notes. لو ذكر "أطفال" بدون أعمار اعتبرهم kids.
+grill = true لو فيه شوي أو مشويات أو فحم. fruit = true لو ذكر فواكه.
+name: اسم قصير للطلعة من الوصف (مثل "شاليه الخميس")، أو فارغ.
+items: بنود خاصة بهالطلعة بس، بحد أقصى 6، ولا تكرر الأساسيات اللي تنحسب تلقائيًا: صواني الرز، الماء، المشروبات الغازية، الثلج، الحلا وورق العنب، المكسرات، الحب، التمر، القهوة والشاي، الأكواب والصحون والملاعق، السفرة، المناديل، الصابون، أكياس الزبالة، الفحم.
+كل بند: section (m للرجال، w للنساء والأطفال، all مشترك)، cat من: أكل، مشروبات، ضيافة، مستلزمات، شوي، أطفال، طوارئ، أخرى. status: buy أو have (يجي من البيت). qty و unit و price تقدير بالريال للوحدة، و reason سبب قصير.
+notes: جملة قصيرة بلهجة سعودية عن افتراضاتك، أو فارغ.
+رد بـ JSON فقط:
+{"plan":{"name":"","men":0,"boys":0,"women":0,"helpers":0,"kids":0,"toddlers":0,"grill":false,"fruit":false},"items":[],"notes":""}`;
+
+async function gemini(prompt: string, system = SYSTEM): Promise<string> {
   const key = Deno.env.get('GEMINI_API_KEY');
   if (!key) throw new Error('no_gemini_key');
   const model = Deno.env.get('GEMINI_MODEL') ?? 'gemini-flash-lite-latest';
@@ -25,7 +36,7 @@ async function gemini(prompt: string): Promise<string> {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM }] },
+      systemInstruction: { parts: [{ text: system }] },
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       generationConfig: { responseMimeType: 'application/json', temperature: 0.4 },
     }),
@@ -37,7 +48,7 @@ async function gemini(prompt: string): Promise<string> {
   return d?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('') ?? '';
 }
 
-async function groq(prompt: string): Promise<string> {
+async function groq(prompt: string, system = SYSTEM): Promise<string> {
   const key = Deno.env.get('GROQ_API_KEY');
   if (!key) throw new Error('no_groq_key');
   const model = Deno.env.get('GROQ_MODEL') ?? 'openai/gpt-oss-120b';
@@ -48,7 +59,7 @@ async function groq(prompt: string): Promise<string> {
       model,
       temperature: 0.4,
       response_format: { type: 'json_object' },
-      messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: prompt }],
+      messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }],
     }),
     signal: AbortSignal.timeout(20000),
   });
@@ -74,11 +85,38 @@ function clean(raw: string) {
   })).filter((x: { name: string }) => x.name);
 }
 
+const N = (v: unknown) => Math.max(0, Math.min(300, Math.round(Number(v) || 0)));
+function cleanPlan(raw: string) {
+  const m = raw.match(/\{[\s\S]*\}/);
+  const parsed = JSON.parse(m ? m[0] : raw);
+  const p = parsed?.plan ?? {};
+  return {
+    plan: { name: String(p.name ?? '').slice(0, 60), men: N(p.men), boys: N(p.boys), women: N(p.women), helpers: N(p.helpers), kids: N(p.kids), toddlers: N(p.toddlers), grill: !!p.grill, fruit: !!p.fruit },
+    items: clean(JSON.stringify({ items: parsed?.items ?? [] })),
+    notes: String(parsed?.notes ?? '').slice(0, 200),
+  };
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
+  // plan mode: a new outing described in one sentence, before it exists (no token yet)
+  if (body.mode === 'plan') {
+    const text = String(body.description ?? '').slice(0, 600).trim();
+    if (text.length < 5) return json({ error: 'missing' }, 400);
+    const errs: string[] = [];
+    for (const [name, fn] of [['gemini', gemini], ['groq', groq]] as const) {
+      try {
+        const out = cleanPlan(await fn('وصف المنظم: ' + text, PLAN));
+        if (errs.length) console.warn('fallback used', errs);
+        return json({ ...out, provider: name });
+      } catch (e) { errs.push(String((e as Error).message)); }
+    }
+    console.error('plan failed', errs);
+    return json({ error: 'ai_unavailable' }, 502);
+  }
   const token = String(body.token ?? '');
   const description = String(body.description ?? '').slice(0, 600).trim();
   if (!token || !description) return json({ error: 'missing' }, 400);
