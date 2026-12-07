@@ -7,14 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@600;700&display=swap">
 <style>
-/* هوية عزبة من البشت الحساوي: بني البشت، زري ذهبي، كريمي، أسود الدقة */
-:root{color-scheme:light dark;--bg:light-dark(#EBE4D2,#20170D);--card:light-dark(#F6F2E8,#2C2015);--ink:light-dark(#20170D,#EBE4D2);--mute:light-dark(#6B5A48,#B8A88E);--line:light-dark(#D6CAB0,#4A3A2A);--red:light-dark(#492D1C,#C6A055);--btnInk:light-dark(#F6F2E8,#20170D);--saf:light-dark(#94693C,#E9D7AE);--char:light-dark(#20170D,#EBE4D2);--ok:light-dark(#4E6B33,#A9C27E);--soft:light-dark(#E3DAC4,#3A2B1D);--gold:#C6A055}
+/* هوية عزبة: البشت شريط علوي غامق بحافة زري، والصفحة فاتحة. نحاسي للأرقام، وأخضر المخمل لللي انشرى */
+:root{color-scheme:light dark;--bg:light-dark(#FBF8F2,#15100B);--card:light-dark(#FFFFFF,#221911);--ink:light-dark(#20170D,#F1EADB);--mute:light-dark(#75685A,#B3A48C);--line:light-dark(#ECE4D4,#3A2C1F);--red:light-dark(#492D1C,#D9B56A);--btnInk:light-dark(#FBF8F2,#20170D);--saf:light-dark(#94693C,#E9D7AE);--char:light-dark(#492D1C,#F1EADB);--ok:light-dark(#1F5A52,#6FB3A5);--soft:light-dark(#F4EEE2,#2C2117);--num:light-dark(#8A6232,#D9B56A);--bisht:light-dark(#492D1C,#3A2416);--gold:#C6A055}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;line-height:1.15;margin:0;text-wrap:balance}
 /* شريط الزري: حافة البشت بلمعة الذهب ونقشة مقطعة */
-.sadu{height:14px;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(32,23,13,.35) 6px 8px),linear-gradient(180deg,#94693C,#E9D7AE 45%,#C6A055 60%,#94693C);border-bottom:3px solid #492D1C}
+.sadu{height:8px;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(32,23,13,.35) 6px 8px),linear-gradient(180deg,#94693C,#E9D7AE 45%,#C6A055 60%,#94693C);border-bottom:3px solid #492D1C}
 .wrap{max-width:900px;margin:0 auto;padding:20px max(4vw,14px) 60px}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
 .muted{color:var(--mute);font-size:14px}
@@ -43,8 +43,8 @@ button:disabled{opacity:.5;cursor:default}
 
 <!-- ===== new outing ===== -->
 <section id="newView" class="hidden">
-  <h1 style="font-size:clamp(28px,5vw,42px)">عزبة</h1>
-  <p class="muted">اختاري نوع الطلعة وعددكم، وتطلع لكم قائمة المتطلبات والميزانية. بعدها ترسلين الرابط للمنظمين.</p>
+  <div class="hero"><h1 style="font-size:clamp(32px,6vw,46px)">عزبة</h1>
+  <p class="muted" style="margin-bottom:0">اختاري نوع الطلعة وعددكم، وتطلع لكم قائمة المتطلبات والميزانية. بعدها ترسلين الرابط للمنظمين.</p></div>
   <form id="newForm" novalidate>
     <div class="card">
       <h3>الطلعة</h3>
@@ -100,16 +100,28 @@ button:disabled{opacity:.5;cursor:default}
 .sum b{display:block;font-size:22px;white-space:nowrap;font-family:"Reem Kufi",sans-serif}
 .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}
 .bar span{display:block;height:100%;background:var(--ok);transition:width .3s}
+/* الشريط العلوي: قماش البشت ونسجته، وعلى طرفه حافة الزري مثل فتحة البشت */
+.hero{position:relative;color:#F6F2E8;background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 7px),var(--bisht);margin:-20px calc(-1*max(4vw,14px)) 6px;padding:26px max(4vw,14px) 22px;padding-inline-start:calc(max(4vw,14px) + 22px);border-radius:0 0 26px 26px}
+.hero::before{content:"";position:absolute;top:0;bottom:22px;inset-inline-start:max(4vw,14px);width:9px;border-radius:0 0 6px 6px;background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(32,23,13,.35) 5px 7px),linear-gradient(90deg,#94693C,#E9D7AE 50%,#94693C)}
+.hero h1{color:#FBF8F2}
+.hero .muted{color:rgba(246,242,232,.72)}
+.hero .sum div{background:rgba(255,255,255,.07);border:1px solid rgba(198,160,85,.35)}
+.hero .sum .muted{color:#D9C08A}
+.hero .sum b{color:#FBF8F2}
+.hero .bar{background:rgba(255,255,255,.14)}
+.hero .bar span{background:var(--gold)}
+.hero button{background:var(--gold);color:#20170D}
+.hero button.ghost{background:transparent;color:#F6F2E8;border:1.5px solid rgba(246,242,232,.35)}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
 .tabs button{flex:none;background:transparent;color:var(--ink);border:1.5px solid var(--line);min-height:38px;padding:5px 14px;font-weight:500}
-.tabs button[aria-pressed=true]{background:var(--char);color:var(--bg);border-color:var(--char)}
+.tabs button[aria-pressed=true]{background:var(--red);color:var(--btnInk);border-color:var(--red)}
 .cat{margin-top:18px}
 .cat h3{font-size:19px;margin-bottom:6px}
 .it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .it .nm{font-weight:500}
 .it .meta{font-size:13px;color:var(--mute)}
 .it .pr{text-align:end;white-space:nowrap;font-size:14px}
-.it .qty{color:var(--red);font-family:"Reem Kufi",sans-serif;font-size:26px;line-height:1.15;white-space:nowrap}
+.it .qty{color:var(--num);font-family:"Reem Kufi",sans-serif;font-size:26px;line-height:1.15;white-space:nowrap}
 .it .qty small{font-family:"IBM Plex Sans Arabic",sans-serif;font-size:14px;color:var(--ink);margin-inline-start:4px}
 .it .parts{font-size:14px;color:var(--ink)}
 .it.done .qty{color:var(--mute)}
@@ -127,13 +139,15 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 @media(max-width:560px){.top{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="outView" class="hidden">
+  <div class="hero">
   <div class="top">
     <div><h1 id="o_name" style="font-size:clamp(26px,5vw,38px)"></h1><p class="muted" id="o_sub"></p></div>
     <div class="row"><button class="ghost sm" id="shareBtn">نسخ الرابط</button><button class="sm" id="lockBtn">فتح التعديل</button></div>
   </div>
   <div class="sum" id="sum"></div>
   <div class="bar" aria-hidden="true"><span id="barFill" style="width:0"></span></div>
-  <p class="muted" id="barTxt"></p>
+  <p class="muted" id="barTxt" style="margin-bottom:0"></p>
+  </div>
 
   <div class="tabs" role="toolbar" id="tabs">
     <button data-f="shop" aria-pressed="true">قائمة المشتريات</button>
@@ -189,8 +203,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <style>.big{font-family:"Reem Kufi",sans-serif;font-size:clamp(28px,6vw,40px)}</style>
 <section id="rsvpView" class="hidden">
-  <h1 class="big" id="r_title"></h1>
-  <p class="muted">أكدوا حضوركم وكم شخص بيجي منكم، عشان يتجهز الأكل على عددكم.</p>
+  <div class="hero"><h1 class="big" id="r_title"></h1>
+  <p class="muted" style="margin-bottom:0">حياكم الله. أكدوا حضوركم وكم شخص بيجي منكم، عشان يتجهز الأكل على عددكم.</p></div>
   <form id="rsvpForm" class="card" novalidate>
     <label>اسم الأسرة أو الشخص<input id="r_name" maxlength="60" placeholder="بيت أبو محمد"></label>
     <div class="grid" style="margin-top:12px">
