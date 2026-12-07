@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>عزبة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Readex+Pro:wght@400;500;600&display=swap">
 <style>
 /* هوية عزبة: البشت شريط علوي غامق بحافة زري، والصفحة فاتحة. نحاسي للأرقام، وأخضر المخمل لللي انشرى */
 :root{color-scheme:light dark;--bg:light-dark(#FBF8F2,#15100B);--card:light-dark(#FFFFFF,#221911);--ink:light-dark(#20170D,#F1EADB);--mute:light-dark(#75685A,#B3A48C);--line:light-dark(#ECE4D4,#3A2C1F);--red:light-dark(#492D1C,#D9B56A);--btnInk:light-dark(#FBF8F2,#20170D);--saf:light-dark(#94693C,#E9D7AE);--char:light-dark(#492D1C,#F1EADB);--ok:light-dark(#1F5A52,#6FB3A5);--soft:light-dark(#F4EEE2,#2C2117);--num:light-dark(#8A6232,#D9B56A);--bisht:light-dark(#492D1C,#3A2416);--gold:#C6A055}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Aref Ruqaa","Readex Pro",serif;font-weight:700;line-height:1.25;margin:0;text-wrap:balance}
 /* شريط الزري: حافة البشت بلمعة الذهب ونقشة مقطعة */
 .sadu{height:8px;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(32,23,13,.35) 6px 8px),linear-gradient(180deg,#94693C,#E9D7AE 45%,#C6A055 60%,#94693C);border-bottom:3px solid #492D1C}
 .wrap{max-width:900px;margin:0 auto;padding:20px max(4vw,14px) 60px}
@@ -96,7 +96,7 @@ button:disabled{opacity:.5;cursor:default}
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
 .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
 .sum div{background:var(--soft);border-radius:12px;padding:10px 12px}
-.sum b{display:block;font-size:22px;white-space:nowrap;font-family:"Reem Kufi",sans-serif}
+.sum b{display:block;font-size:22px;white-space:nowrap;font-weight:600}
 .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}
 .bar span{display:block;height:100%;background:var(--ok);transition:width .3s}
 /* الشريط العلوي: قماش البشت ونسجته، وعلى طرفه حافة الزري مثل فتحة البشت */
@@ -120,8 +120,8 @@ button:disabled{opacity:.5;cursor:default}
 .it .nm{font-weight:500}
 .it .meta{font-size:13px;color:var(--mute)}
 .it .pr{text-align:end;white-space:nowrap;font-size:14px}
-.it .qty{color:var(--num);font-family:"Reem Kufi",sans-serif;font-size:26px;line-height:1.15;white-space:nowrap}
-.it .qty small{font-family:"IBM Plex Sans Arabic",sans-serif;font-size:14px;color:var(--ink);margin-inline-start:4px}
+.it .qty{color:var(--num);font-weight:600;font-size:26px;line-height:1.15;white-space:nowrap}
+.it .qty small{font-family:"Readex Pro",sans-serif;font-size:14px;color:var(--ink);margin-inline-start:4px}
 .it .parts{font-size:14px;color:var(--ink)}
 .it.done .qty{color:var(--mute)}
 .it.done .nm{text-decoration:line-through;color:var(--mute)}
@@ -200,7 +200,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <p class="muted" style="margin-top:24px">الأسعار تقديرية من متوسط السوق، وكميات الأغراض الصغيرة تقريبية وتتعدل.</p>
 </section>
 
-<style>.big{font-family:"Reem Kufi",sans-serif;font-size:clamp(28px,6vw,40px)}</style>
+<style>.big{font-size:clamp(28px,6vw,40px)}</style>
 <section id="rsvpView" class="hidden">
   <div class="hero"><h1 class="big" id="r_title"></h1>
   <p class="muted" style="margin-bottom:0">حياكم الله. أكدوا حضوركم وكم شخص بيجي منكم، عشان يتجهز الأكل على عددكم.</p></div>
