@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>عزبة</title>
+<link rel="icon" href="brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="brand/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Readex+Pro:wght@400;500;600&display=swap">
 <style>
@@ -42,7 +44,7 @@ button:disabled{opacity:.5;cursor:default}
 
 <!-- ===== new outing ===== -->
 <section id="newView" class="hidden">
-  <div class="hero"><h1 style="font-size:clamp(32px,6vw,46px)">عزبة</h1>
+  <div class="hero"><h1 class="brand lg"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F1DFA8'/%3E%3Cstop offset='.5' stop-color='%23C6A055'/%3E%3Cstop offset='1' stop-color='%238E6A30'/%3E%3C/linearGradient%3E%3Cpattern id='s' width='8' height='6' patternUnits='userSpaceOnUse'%3E%3Crect width='8' height='6' fill='url%28%23g%29'/%3E%3Cpath d='M0 1 4 4 8 1' fill='none' stroke='%237E5E27' stroke-width='1.1'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath d='M32 4 58 32 32 60 6 32Z' fill='%231A120A'/%3E%3Cpath d='M32 8 54 32 32 56 10 32Z' fill='url%28%23s%29'/%3E%3Cpath d='M32 20 43 32 32 44 21 32Z' fill='%23EDEAE2' stroke='%237E5E27' stroke-width='1.4'/%3E%3Cpath d='M32 26 37 32 32 38 27 32Z' fill='%23C9C4B8'/%3E%3C/svg%3E" alt=""><span>عزبة</span></h1>
   <p class="muted" style="margin-bottom:0">اختاري نوع الطلعة وعددكم، وتطلع لكم قائمة المتطلبات والميزانية. بعدها ترسلين الرابط للمنظمين.</p></div>
   <form id="newForm" novalidate>
     <div class="card">
@@ -103,6 +105,10 @@ button:disabled{opacity:.5;cursor:default}
 .hero{position:relative;color:#F6F2E8;background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 7px),var(--bisht);margin:-20px calc(-1*max(4vw,14px)) 6px;padding:26px max(4vw,14px) 22px;padding-inline-start:calc(max(4vw,14px) + 36px);border-radius:0 0 26px 26px}
 .hero::before{content:"";position:absolute;top:0;bottom:24px;inset-inline-start:max(4vw,14px);width:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='96' viewBox='0 0 24 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23A9813F'/%3E%3Cstop offset='.5' stop-color='%23E6CC8C'/%3E%3Cstop offset='1' stop-color='%23A9813F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='96' fill='url%28%23g%29'/%3E%3Crect x='0' width='2' height='96' fill='%231A120A'/%3E%3Crect x='22' width='2' height='96' fill='%231A120A'/%3E%3Crect x='2.6' width='1' height='96' fill='%23F3E3B2'/%3E%3Crect x='20.4' width='1' height='96' fill='%23F3E3B2'/%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 2 12 9 19 2M5 14 12 21 19 14M5 26 12 33 19 26M5 62 12 69 19 62M5 74 12 81 19 74M5 86 12 93 19 86' stroke='%237E5E27' stroke-width='2.2'/%3E%3Cpath d='M5 4 12 11 19 4M5 16 12 23 19 16M5 28 12 35 19 28M5 64 12 71 19 64M5 76 12 83 19 76M5 88 12 95 19 88' stroke='%23FBEFC8' stroke-width='.8'/%3E%3C/g%3E%3Cpath d='M12 39 18 48 12 57 6 48Z' fill='%23EDEAE2' stroke='%237E5E27' stroke-width='1'/%3E%3Cpath d='M12 43 15 48 12 53 9 48Z' fill='%23C9C4B8'/%3E%3C/svg%3E") repeat-y center top/22px 88px;border-radius:0 0 5px 5px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .hero h1{color:#FBF8F2}
+.brand{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.brand img{width:26px;height:26px}
+.brand span{font-family:"Aref Ruqaa",serif;font-weight:700;font-size:22px;line-height:1;background:linear-gradient(180deg,#F1DFA8,#C6A055 55%,#A9813F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand.lg img{width:44px;height:44px}.brand.lg span{font-size:44px}
 .hero .muted{color:rgba(246,242,232,.72)}
 .hero .sum div{background:rgba(255,255,255,.07);border:1px solid rgba(198,160,85,.35)}
 .hero .sum .muted{color:#D9C08A}
@@ -139,6 +145,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </style>
 <section id="outView" class="hidden">
   <div class="hero">
+  <div class="brand"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F1DFA8'/%3E%3Cstop offset='.5' stop-color='%23C6A055'/%3E%3Cstop offset='1' stop-color='%238E6A30'/%3E%3C/linearGradient%3E%3Cpattern id='s' width='8' height='6' patternUnits='userSpaceOnUse'%3E%3Crect width='8' height='6' fill='url%28%23g%29'/%3E%3Cpath d='M0 1 4 4 8 1' fill='none' stroke='%237E5E27' stroke-width='1.1'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath d='M32 4 58 32 32 60 6 32Z' fill='%231A120A'/%3E%3Cpath d='M32 8 54 32 32 56 10 32Z' fill='url%28%23s%29'/%3E%3Cpath d='M32 20 43 32 32 44 21 32Z' fill='%23EDEAE2' stroke='%237E5E27' stroke-width='1.4'/%3E%3Cpath d='M32 26 37 32 32 38 27 32Z' fill='%23C9C4B8'/%3E%3C/svg%3E" alt=""><span>عزبة</span></div>
   <div class="top">
     <div><h1 id="o_name" style="font-size:clamp(26px,5vw,38px)"></h1><p class="muted" id="o_sub"></p></div>
     <div class="row"><button class="ghost sm" id="shareBtn">نسخ الرابط</button><button class="sm" id="lockBtn">فتح التعديل</button></div>
@@ -202,7 +209,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <style>.big{font-size:clamp(28px,6vw,40px)}</style>
 <section id="rsvpView" class="hidden">
-  <div class="hero"><h1 class="big" id="r_title"></h1>
+  <div class="hero"><div class="brand"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F1DFA8'/%3E%3Cstop offset='.5' stop-color='%23C6A055'/%3E%3Cstop offset='1' stop-color='%238E6A30'/%3E%3C/linearGradient%3E%3Cpattern id='s' width='8' height='6' patternUnits='userSpaceOnUse'%3E%3Crect width='8' height='6' fill='url%28%23g%29'/%3E%3Cpath d='M0 1 4 4 8 1' fill='none' stroke='%237E5E27' stroke-width='1.1'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath d='M32 4 58 32 32 60 6 32Z' fill='%231A120A'/%3E%3Cpath d='M32 8 54 32 32 56 10 32Z' fill='url%28%23s%29'/%3E%3Cpath d='M32 20 43 32 32 44 21 32Z' fill='%23EDEAE2' stroke='%237E5E27' stroke-width='1.4'/%3E%3Cpath d='M32 26 37 32 32 38 27 32Z' fill='%23C9C4B8'/%3E%3C/svg%3E" alt=""><span>عزبة</span></div><h1 class="big" id="r_title"></h1>
   <p class="muted" style="margin-bottom:0">حياكم الله. أكدوا حضوركم وكم شخص بيجي منكم، عشان يتجهز الأكل على عددكم.</p></div>
   <form id="rsvpForm" class="card" novalidate>
     <label>اسم الأسرة أو الشخص<input id="r_name" maxlength="60" placeholder="بيت أبو محمد"></label>
