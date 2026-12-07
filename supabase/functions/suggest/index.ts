@@ -96,7 +96,7 @@ Deno.serve(async (req) => {
   const existing = (outing.items ?? []).map((i: { name: string }) => i.name).slice(0, 120).join('، ');
   const p = outing.params ?? {};
   const prompt = `نوع الطلعة: ${outing.kind === 'chalet' ? 'شاليه' : outing.kind}
-الحضور: رجال ${p.men ?? 0}، أولاد فوق 10 ${p.boys ?? 0}، نساء ${p.women ?? 0}، مساعدات ${p.helpers ?? 0}، أطفال من 5 لـ 9 ${p.kids ?? 0}، أطفال تحت 5 (رضع وصغار) ${p.toddlers ?? 0}
+الحضور: رجال ${p.men ?? 0}، أولاد فوق 10 ${p.boys ?? 0}، نساء ${p.women ?? 0}، عاملات ${p.helpers ?? 0}، أطفال من 5 لـ 9 ${p.kids ?? 0}، أطفال تحت 5 (رضع وصغار) ${p.toddlers ?? 0}
 البنود الموجودة: ${existing}
 وصف المنظم: ${description}`;
 

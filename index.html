@@ -9,14 +9,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Readex+Pro:wght@400;500;600&display=swap">
 <style>
-/* هوية عزبة: البشت شريط علوي غامق بحافة زري، والصفحة فاتحة. نحاسي للأرقام، وأخضر المخمل لللي انشرى */
+/* هوية عزبة: شريط علوي بلون البشت، والصفحة فاتحة، والأرقام نحاسي، وأخضر المخمل للي انشرى */
 :root{color-scheme:light dark;--bg:light-dark(#FBF8F2,#15100B);--card:light-dark(#FFFFFF,#221911);--ink:light-dark(#20170D,#F1EADB);--mute:light-dark(#75685A,#B3A48C);--line:light-dark(#ECE4D4,#3A2C1F);--red:light-dark(#492D1C,#D9B56A);--btnInk:light-dark(#FBF8F2,#20170D);--saf:light-dark(#94693C,#E9D7AE);--char:light-dark(#492D1C,#F1EADB);--ok:light-dark(#1F5A52,#6FB3A5);--soft:light-dark(#F4EEE2,#2C2117);--num:light-dark(#8A6232,#D9B56A);--bisht:light-dark(#492D1C,#3A2416);--gold:#C6A055}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",Tahoma,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Aref Ruqaa","Readex Pro",serif;font-weight:700;line-height:1.25;margin:0;text-wrap:balance}
-/* شريط الزري: حافة البشت بلمعة الذهب ونقشة مقطعة */
-.sadu{height:8px;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(32,23,13,.35) 6px 8px),linear-gradient(180deg,#94693C,#E9D7AE 45%,#C6A055 60%,#94693C);border-bottom:3px solid #492D1C}
 .wrap{max-width:900px;margin:0 auto;padding:20px max(4vw,14px) 60px}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
 .muted{color:var(--mute);font-size:14px}
@@ -26,11 +24,9 @@ input,select,textarea{font:inherit;font-size:16px;padding:9px 11px;min-height:44
 input[type=number],input[inputmode=numeric]{direction:ltr;text-align:right}
 textarea{min-height:80px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
-button{font:inherit;font-weight:700;min-height:44px;padding:9px 18px;border-radius:10px;border:0;background:var(--red);color:var(--btnInk);cursor:pointer}
+button{font:inherit;font-weight:700;min-height:44px;padding:9px 18px;border-radius:999px;border:0;background:var(--red);color:var(--btnInk);cursor:pointer}
 button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-button{border-radius:999px}
 button.primary{min-height:52px;padding:12px 28px;font-size:17px}
-.dlgrow button{border-radius:999px}
 button.sm{min-height:36px;padding:5px 12px;font-size:14px}
 button:disabled{opacity:.5;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -39,6 +35,61 @@ button:disabled{opacity:.5;cursor:default}
 .chk input{width:22px;min-height:22px;height:22px}
 .msg{min-height:22px;font-size:14px;color:var(--red)}
 .hidden{display:none!important}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.sum div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.sum b{display:block;font-size:22px;white-space:nowrap;font-weight:600}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}
+.bar span{display:block;height:100%;background:var(--ok);transition:width .3s}
+/* الشريط العلوي بلون البشت */
+.hero{position:relative;color:#F6F2E8;background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 7px),var(--bisht);margin:-20px calc(-1*max(4vw,14px)) 6px;padding:26px max(4vw,14px) 22px;border-radius:0 0 26px 26px}
+.hero h1{color:#FBF8F2}
+.how{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px;counter-reset:s}
+.how li,.guide li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px;align-items:start}
+.how li::before,.guide li::before{content:counter(s);grid-row:span 2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;background:var(--soft);color:var(--ink)}
+.how span,.guide li span{color:var(--mute);font-size:14px}
+.guide ol{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:12px;counter-reset:s}
+.guide li.done::before{content:"✓";background:var(--ok);color:#fff}
+.guide li.now::before{background:var(--red);color:var(--btnInk)}
+.guide li.done b{color:var(--mute);text-decoration:line-through}
+.hint{margin:8px 0 0}
+.brand{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.brand img{width:26px;height:26px}
+.brand span{font-family:"Aref Ruqaa",serif;font-weight:700;font-size:22px;line-height:1;background:linear-gradient(180deg,#F1DFA8,#C6A055 55%,#A9813F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand.lg img{width:44px;height:44px}.brand.lg span{font-size:44px}
+.hero .muted{color:rgba(246,242,232,.72)}
+.hero .sum div{background:rgba(255,255,255,.07);border:1px solid rgba(198,160,85,.35)}
+.hero .sum .muted{color:#D9C08A}
+.hero .sum b{color:#FBF8F2}
+.hero .bar{background:rgba(255,255,255,.14)}
+.hero .bar span{background:var(--gold)}
+.hero button{background:transparent;color:#F6F2E8;border:1.5px solid rgba(246,242,232,.35)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
+.tabs button{flex:none;background:transparent;color:var(--ink);border:1.5px solid var(--line);min-height:38px;padding:5px 14px;font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--red);color:var(--btnInk);border-color:var(--red)}
+.cat{margin-top:18px}
+.cat h3{font-size:19px;margin-bottom:6px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.it .nm{font-weight:500}
+.it .meta{font-size:13px;color:var(--mute)}
+.it .pr{text-align:end;white-space:nowrap;font-size:14px}
+.it .qty{color:var(--num);font-weight:600;font-size:26px;line-height:1.15;white-space:nowrap}
+.it .qty small{font-family:"Readex Pro",sans-serif;font-size:14px;color:var(--ink);margin-inline-start:4px}
+.it .parts{font-size:14px;color:var(--ink)}
+.it.done .qty{color:var(--mute)}
+.it.done .nm{text-decoration:line-through;color:var(--mute)}
+.box{width:26px;height:26px;border-radius:7px;border:2px solid var(--char);background:transparent;padding:0;min-height:0;display:grid;place-items:center;color:var(--card)}
+.box[aria-checked=true]{background:var(--ok);border-color:var(--ok)}
+.box:disabled{opacity:.35}
+.tag{display:inline-block;font-size:12px;padding:0 8px;border-radius:99px;background:var(--soft);margin-inline-start:4px}
+.st{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.st button{min-height:30px;padding:2px 10px;font-size:13px;font-weight:500;background:transparent;color:var(--mute);border:1px solid var(--line)}
+.st button[aria-pressed=true]{color:var(--ink);border-color:var(--char);background:var(--soft)}
+.sug{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+dialog{border:0;border-radius:16px;padding:20px;background:var(--card);color:var(--ink);width:min(340px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(28px,6vw,40px)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -47,12 +98,12 @@ button:disabled{opacity:.5;cursor:default}
 
 <!-- ===== new outing ===== -->
 <section id="newView" class="hidden">
-  <div class="hero"><h1 class="brand lg"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F1DFA8'/%3E%3Cstop offset='.5' stop-color='%23C6A055'/%3E%3Cstop offset='1' stop-color='%238E6A30'/%3E%3C/linearGradient%3E%3Cpattern id='s' width='8' height='6' patternUnits='userSpaceOnUse'%3E%3Crect width='8' height='6' fill='url%28%23g%29'/%3E%3Cpath d='M0 1 4 4 8 1' fill='none' stroke='%237E5E27' stroke-width='1.1'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath d='M32 4 58 32 32 60 6 32Z' fill='%231A120A'/%3E%3Cpath d='M32 8 54 32 32 56 10 32Z' fill='url%28%23s%29'/%3E%3Cpath d='M32 20 43 32 32 44 21 32Z' fill='%23EDEAE2' stroke='%237E5E27' stroke-width='1.4'/%3E%3Cpath d='M32 26 37 32 32 38 27 32Z' fill='%23C9C4B8'/%3E%3C/svg%3E" alt=""><span>عزبة</span></h1>
-  <p class="muted" style="margin-bottom:0">اختاري نوع الطلعة وعددكم، وتطلع لكم قائمة المتطلبات والميزانية. بعدها ترسلين الرابط للمنظمين.</p></div>
+  <div class="hero"><h1 class="brand lg"><img src="brand/mark.svg" alt=""><span>عزبة</span></h1>
+  <p class="muted" style="margin-bottom:0">اختاري نوع الطلعة وعددكم، وتطلع لكم قائمة المتطلبات والميزانية. بعدها ترسلين رابط التأكيد للأهل.</p></div>
   <ol class="how">
     <li><b>سوي الطلعة</b><span>عددكم التقريبي وأسعار الصواني والكراتين، ورقم سري للمنظمين.</span></li>
-    <li><b>أرسل رابط التأكيد</b><span>كل أسرة تكتب مين بيحضر منها، والعدد يتجمع لك.</span></li>
-    <li><b>اشترِ من القائمة</b><span>القائمة تنحسب على العدد المؤكد، وكل منظم يأشر على اللي اشتراه.</span></li>
+    <li><b>أرسلي رابط التأكيد</b><span>كل أسرة تكتب مين بيحضر منها، والعدد يتجمع لك.</span></li>
+    <li><b>اشتري من القائمة</b><span>القائمة تنحسب على العدد المؤكد، وكل منظم يأشر على اللي اشتراه.</span></li>
   </ol>
   <form id="newForm" novalidate>
     <div class="card">
@@ -103,66 +154,9 @@ button:disabled{opacity:.5;cursor:default}
 </section>
 
 <!-- ===== outing ===== -->
-<style>
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
-.sum div{background:var(--soft);border-radius:12px;padding:10px 12px}
-.sum b{display:block;font-size:22px;white-space:nowrap;font-weight:600}
-.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}
-.bar span{display:block;height:100%;background:var(--ok);transition:width .3s}
-/* الشريط العلوي بلون البشت */
-.hero{position:relative;color:#F6F2E8;background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 7px),var(--bisht);margin:-20px calc(-1*max(4vw,14px)) 6px;padding:26px max(4vw,14px) 22px;padding-inline-start:max(4vw,14px);border-radius:0 0 26px 26px}
-.hero h1{color:#FBF8F2}
-.how{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px;counter-reset:s}
-.how li,.guide li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px;align-items:start}
-.how li::before,.guide li::before{content:counter(s);grid-row:span 2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;background:var(--soft);color:var(--ink)}
-.how span,.guide li span{color:var(--mute);font-size:14px}
-.guide ol{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:12px;counter-reset:s}
-.guide li.done::before{content:"✓";background:var(--ok);color:#fff}
-.guide li.now::before{background:var(--red);color:var(--btnInk)}
-.guide li.done b{color:var(--mute);text-decoration:line-through}
-.hint{margin:8px 0 0}
-.brand{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.brand img{width:26px;height:26px}
-.brand span{font-family:"Aref Ruqaa",serif;font-weight:700;font-size:22px;line-height:1;background:linear-gradient(180deg,#F1DFA8,#C6A055 55%,#A9813F);-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand.lg img{width:44px;height:44px}.brand.lg span{font-size:44px}
-.hero .muted{color:rgba(246,242,232,.72)}
-.hero .sum div{background:rgba(255,255,255,.07);border:1px solid rgba(198,160,85,.35)}
-.hero .sum .muted{color:#D9C08A}
-.hero .sum b{color:#FBF8F2}
-.hero .bar{background:rgba(255,255,255,.14)}
-.hero .bar span{background:var(--gold)}
-.hero button{background:transparent;color:#F6F2E8;border:1.5px solid rgba(246,242,232,.35)}
-.hero button.ghost{background:transparent;color:#F6F2E8;border:1.5px solid rgba(246,242,232,.35)}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
-.tabs button{flex:none;background:transparent;color:var(--ink);border:1.5px solid var(--line);min-height:38px;padding:5px 14px;font-weight:500}
-.tabs button[aria-pressed=true]{background:var(--red);color:var(--btnInk);border-color:var(--red)}
-.cat{margin-top:18px}
-.cat h3{font-size:19px;margin-bottom:6px}
-.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.it .nm{font-weight:500}
-.it .meta{font-size:13px;color:var(--mute)}
-.it .pr{text-align:end;white-space:nowrap;font-size:14px}
-.it .qty{color:var(--num);font-weight:600;font-size:26px;line-height:1.15;white-space:nowrap}
-.it .qty small{font-family:"Readex Pro",sans-serif;font-size:14px;color:var(--ink);margin-inline-start:4px}
-.it .parts{font-size:14px;color:var(--ink)}
-.it.done .qty{color:var(--mute)}
-.it.done .nm{text-decoration:line-through;color:var(--mute)}
-.box{width:26px;height:26px;border-radius:7px;border:2px solid var(--char);background:transparent;padding:0;min-height:0;display:grid;place-items:center;color:var(--card)}
-.box[aria-checked=true]{background:var(--ok);border-color:var(--ok)}
-.box:disabled{opacity:.35}
-.tag{display:inline-block;font-size:12px;padding:0 8px;border-radius:99px;background:var(--soft);margin-inline-start:4px}
-.st{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
-.st button{min-height:30px;padding:2px 10px;font-size:13px;font-weight:500;background:transparent;color:var(--mute);border:1px solid var(--line)}
-.st button[aria-pressed=true]{color:var(--ink);border-color:var(--char);background:var(--soft)}
-.sug{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
-dialog{border:0;border-radius:16px;padding:20px;background:var(--card);color:var(--ink);width:min(340px,92vw)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr)}}
-</style>
 <section id="outView" class="hidden">
   <div class="hero">
-  <div class="brand"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F1DFA8'/%3E%3Cstop offset='.5' stop-color='%23C6A055'/%3E%3Cstop offset='1' stop-color='%238E6A30'/%3E%3C/linearGradient%3E%3Cpattern id='s' width='8' height='6' patternUnits='userSpaceOnUse'%3E%3Crect width='8' height='6' fill='url%28%23g%29'/%3E%3Cpath d='M0 1 4 4 8 1' fill='none' stroke='%237E5E27' stroke-width='1.1'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath d='M32 4 58 32 32 60 6 32Z' fill='%231A120A'/%3E%3Cpath d='M32 8 54 32 32 56 10 32Z' fill='url%28%23s%29'/%3E%3Cpath d='M32 20 43 32 32 44 21 32Z' fill='%23EDEAE2' stroke='%237E5E27' stroke-width='1.4'/%3E%3Cpath d='M32 26 37 32 32 38 27 32Z' fill='%23C9C4B8'/%3E%3C/svg%3E" alt=""><span>عزبة</span></div>
+  <div class="brand"><img src="brand/mark.svg" alt=""><span>عزبة</span></div>
   <div class="top">
     <div><h1 id="o_name" style="font-size:clamp(26px,5vw,38px)"></h1><p class="muted" id="o_sub"></p></div>
     <div class="row"><button class="ghost sm" id="shareBtn">نسخ الرابط</button><button class="sm ghost" id="lockBtn">فتح التعديل</button></div>
@@ -231,9 +225,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <p class="muted" style="margin-top:24px">الأسعار تقديرية من متوسط السوق، وكميات الأغراض الصغيرة تقريبية وتتعدل.</p>
 </section>
 
-<style>.big{font-size:clamp(28px,6vw,40px)}</style>
 <section id="rsvpView" class="hidden">
-  <div class="hero"><div class="brand"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F1DFA8'/%3E%3Cstop offset='.5' stop-color='%23C6A055'/%3E%3Cstop offset='1' stop-color='%238E6A30'/%3E%3C/linearGradient%3E%3Cpattern id='s' width='8' height='6' patternUnits='userSpaceOnUse'%3E%3Crect width='8' height='6' fill='url%28%23g%29'/%3E%3Cpath d='M0 1 4 4 8 1' fill='none' stroke='%237E5E27' stroke-width='1.1'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath d='M32 4 58 32 32 60 6 32Z' fill='%231A120A'/%3E%3Cpath d='M32 8 54 32 32 56 10 32Z' fill='url%28%23s%29'/%3E%3Cpath d='M32 20 43 32 32 44 21 32Z' fill='%23EDEAE2' stroke='%237E5E27' stroke-width='1.4'/%3E%3Cpath d='M32 26 37 32 32 38 27 32Z' fill='%23C9C4B8'/%3E%3C/svg%3E" alt=""><span>عزبة</span></div><h1 class="big" id="r_title"></h1>
+  <div class="hero"><div class="brand"><img src="brand/mark.svg" alt=""><span>عزبة</span></div><h1 class="big" id="r_title"></h1>
   <p class="muted" style="margin-bottom:0">حياكم الله. أكدوا حضوركم وكم شخص بيجي منكم، عشان يتجهز الأكل على عددكم.</p></div>
   <form id="rsvpForm" class="card" novalidate>
     <label>اسم الأسرة أو الشخص<input id="r_name" maxlength="60" placeholder="بيت أبو محمد"></label>
@@ -444,9 +437,10 @@ $('list').addEventListener('click',async e=>{
   busy=false;load(true);
 });
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+function flash(id,t){const b=$(id),o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,2000)}
 function alertMsg(id,t){$(id).textContent=t;setTimeout(()=>{if($(id).textContent===t)$(id).textContent=''},4000)}
 
-$('shareBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);alertMsg('copyMsg','انسخ الرابط.')}catch(e){alertMsg('copyMsg',location.href)}});
+$('shareBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);flash('shareBtn','انسخ ✓')}catch(e){prompt('انسخي الرابط:',location.href)}});
 $('copyBtn').addEventListener('click',async()=>{
   const left=O.items.filter(i=>i.status==='buy'&&!i.bought&&+i.qty>0);
   const lines=['*'+O.name+'*','قائمة المشتريات الباقية:',''];
@@ -529,14 +523,15 @@ $('aiList').addEventListener('click',e=>{
 const HINTS={shop:'هذي البنود اللي تنشرى بس. اضغطي المربع جنب الصنف لما تشترينه، ويتحدث عند كل المنظمين.',
   all:'كل البنود. افتحي التعديل وغيري حالة البند: نشتريه، أو عندنا (يجي من البيت)، أو يوفره المكان.',
   m:'بنود قسم الرجال، والبنود المشتركة بين القسمين.',w:'بنود قسم النساء والأطفال، والبنود المشتركة بين القسمين.'};
+const sameAsRsvp=(p,list)=>list.length>0&&['men','boys','women','helpers','kids','toddlers'].every(k=>(+p[k]||0)===list.reduce((a,r)=>a+(+r[k]||0),0));
 const GKEY=()=>'guide_hidden_'+token;
 function renderGuide(){
   const list=O.rsvps||[];const p=O.params||{};
-  const same=list.length&&['men','boys','women','helpers','kids','toddlers'].every(k=>(+p[k]||0)===list.reduce((a,r)=>a+(+r[k]||0),0));
+  const same=sameAsRsvp(p,list);
   const anyBought=O.items.some(i=>i.bought);
   const steps=[
     ['أرسلي رابط التأكيد للقروب','اضغطي "نسخ رابط التأكيد" أو "نسخ دعوة للواتساب" تحت.',list.length>0,list.length?'أكدت '+list.length+' أسرة.':''],
-    ['اعتمدي عدد المؤكدين','لما يكتمل التأكيد، اضغطي "اعتمد عدد المؤكدين" عشان تنحسب القائمة والحصص على العدد الصحيح.',!!same,''],
+    ['اعتمدي عدد المؤكدين','لما يكتمل التأكيد، اضغطي "اعتمد عدد المؤكدين في الحسبة" عشان تنحسب القائمة والحصص على العدد الصحيح.',!!same,''],
     ['افتحي التعديل بالرقم السري','من الزر فوق. بدونه تقدرين تشوفين بس، ما تقدرين تأشرين أو تعدلين.',editable(),''],
     ['انسخي قائمة المشتريات للمنظمين','وكل واحد يأشر على اللي اشتراه، فتتحدث القائمة عند الكل.',anyBought,'']];
   let now=steps.findIndex(x=>!x[2]);
@@ -562,7 +557,7 @@ function renderRsvp(){
   renderShares(list);
 }
 // الإيجار ينقسم بالتساوي على الكبار (الرجال والنساء)، والأكل والمشروبات والضيافة بالحصص:
-// الكبير والولد والبنت من ١٠ سنين وفوق والعاملة حصة كاملة، والطفل تحت ١٠ نص حصة. الأهل يدفعون عن عيالهم وعاملاتهم
+// اللي عمره ١٠ وفوق والعاملة نفر كامل، والطفل من ٥ لـ ٩ نص نفر، وتحت ٥ ما ينحسب. الأهل يدفعون عن عيالهم وعاملاتهم
 let SHARES=[];
 function renderShares(list){
   const p=O.params||{};const rent=+p.rent||0;
@@ -574,7 +569,7 @@ function renderShares(list){
   if(!list.length||!U)return;
   const perUnit=consum/U,perAdult=A?rent/A:0;
   SHARES=list.map(r=>({name:r.name,amt:Math.ceil((adults(r)*perAdult+units(r)*perUnit)/5)*5}));
-  const same=['men','boys','women','helpers','kids','toddlers'].every(k=>(+p[k]||0)===list.reduce((a,r)=>a+(+r[k]||0),0));
+  const same=sameAsRsvp(p,list);
   $('shareNote').textContent='النفر '+sar(perUnit)+'، والطفل من ٥ لـ ٩ نص نفر، وتحت ٥ ما ينحسب'+(rent?'، وعلى كل كبير '+sar(perAdult)+' من الإيجار':'')+'.'+(same?'':' العدد في الحسبة غير عن المؤكدين، اعتمدي عدد المؤكدين عشان تطلع الحصص صح.');
   $('shareList').innerHTML=SHARES.map(x=>'<div class="sug"><b>'+esc(x.name)+'</b><b style="white-space:nowrap">'+sar(x.amt)+'</b></div>').join('')+
     '<div class="sug"><span class="muted">المجموع</span><b style="white-space:nowrap">'+sar(SHARES.reduce((a,x)=>a+x.amt,0))+'</b></div>';
@@ -583,7 +578,7 @@ $('shareCopy').addEventListener('click',async()=>{
   const txt='*'+O.name+'* · حصة كل أسرة في القطية\n\n'+SHARES.map(x=>'- '+x.name+': '+sar(x.amt)).join('\n')+'\n\nاللي عمره ١٠ وفوق والعاملات نفر كامل، والطفل من ٥ لـ ٩ نص نفر، وتحت ٥ ما ينحسب.';
   try{await navigator.clipboard.writeText(txt);alertMsg('shareMsg','انسخت.')}catch(e){alertMsg('shareMsg','ما قدرت أنسخ.')}
 });
-$('rsvpCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(rsvpUrl());alertMsg('rsvpMsg','انسخ الرابط.')}catch(e){alertMsg('rsvpMsg',rsvpUrl())}});
+$('rsvpCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(rsvpUrl());alertMsg('rsvpMsg','انسخ رابط التأكيد.')}catch(e){alertMsg('rsvpMsg',rsvpUrl())}});
 $('rsvpInvite').addEventListener('click',async()=>{
   const txt='حياكم الله في *'+O.name+'*\nأكدوا حضوركم وكم شخص بيجي منكم من هالرابط، عشان يتجهز الأكل على عددكم:\n'+rsvpUrl();
   try{await navigator.clipboard.writeText(txt);alertMsg('rsvpMsg','انسخت الدعوة.')}catch(e){alertMsg('rsvpMsg','ما قدرت أنسخ.')}
