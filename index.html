@@ -28,6 +28,9 @@ textarea{min-height:80px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
 button{font:inherit;font-weight:700;min-height:44px;padding:9px 18px;border-radius:10px;border:0;background:var(--red);color:var(--btnInk);cursor:pointer}
 button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button{border-radius:999px}
+button.primary{min-height:52px;padding:12px 28px;font-size:17px}
+.dlgrow button{border-radius:999px}
 button.sm{min-height:36px;padding:5px 12px;font-size:14px}
 button:disabled{opacity:.5;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -89,7 +92,7 @@ button:disabled{opacity:.5;cursor:default}
       <p class="muted">أي أحد عنده الرابط يشوف القائمة، والتعديل يحتاج هالرقم.</p>
       <label style="max-width:200px">٤ أرقام<input id="f_pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
     </div>
-    <div class="row" style="margin-top:16px"><button type="submit" id="createBtn">طلّع القائمة</button><span class="msg" id="newMsg" role="status"></span></div>
+    <div class="row" style="margin-top:16px"><button type="submit" class="primary" id="createBtn">طلّع القائمة</button><span class="msg" id="newMsg" role="status"></span></div>
   </form>
 </section>
 
@@ -114,7 +117,7 @@ button:disabled{opacity:.5;cursor:default}
 .hero .sum b{color:#FBF8F2}
 .hero .bar{background:rgba(255,255,255,.14)}
 .hero .bar span{background:var(--gold)}
-.hero button{background:var(--gold);color:#20170D}
+.hero button{background:transparent;color:#F6F2E8;border:1.5px solid rgba(246,242,232,.35)}
 .hero button.ghost{background:transparent;color:#F6F2E8;border:1.5px solid rgba(246,242,232,.35)}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
 .tabs button{flex:none;background:transparent;color:var(--ink);border:1.5px solid var(--line);min-height:38px;padding:5px 14px;font-weight:500}
@@ -147,11 +150,26 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="brand"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F1DFA8'/%3E%3Cstop offset='.5' stop-color='%23C6A055'/%3E%3Cstop offset='1' stop-color='%238E6A30'/%3E%3C/linearGradient%3E%3Cpattern id='s' width='8' height='6' patternUnits='userSpaceOnUse'%3E%3Crect width='8' height='6' fill='url%28%23g%29'/%3E%3Cpath d='M0 1 4 4 8 1' fill='none' stroke='%237E5E27' stroke-width='1.1'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath d='M32 4 58 32 32 60 6 32Z' fill='%231A120A'/%3E%3Cpath d='M32 8 54 32 32 56 10 32Z' fill='url%28%23s%29'/%3E%3Cpath d='M32 20 43 32 32 44 21 32Z' fill='%23EDEAE2' stroke='%237E5E27' stroke-width='1.4'/%3E%3Cpath d='M32 26 37 32 32 38 27 32Z' fill='%23C9C4B8'/%3E%3C/svg%3E" alt=""><span>عزبة</span></div>
   <div class="top">
     <div><h1 id="o_name" style="font-size:clamp(26px,5vw,38px)"></h1><p class="muted" id="o_sub"></p></div>
-    <div class="row"><button class="ghost sm" id="shareBtn">نسخ الرابط</button><button class="sm" id="lockBtn">فتح التعديل</button></div>
+    <div class="row"><button class="ghost sm" id="shareBtn">نسخ الرابط</button><button class="sm ghost" id="lockBtn">فتح التعديل</button></div>
   </div>
   <div class="sum" id="sum"></div>
   <div class="bar" aria-hidden="true"><span id="barFill" style="width:0"></span></div>
   <p class="muted" id="barTxt" style="margin-bottom:0"></p>
+  </div>
+
+  <div class="card" id="rsvpCard">
+    <h3>تأكيد الحضور</h3>
+    <p class="muted">أرسلي هالرابط للمعازيم، وكل أسرة تكتب مين بيحضر منها.</p>
+    <div class="row"><button class="primary" id="rsvpCopy">نسخ رابط التأكيد</button><button class="sm ghost" id="rsvpInvite">نسخ دعوة للواتساب</button><span class="muted" id="rsvpMsg" role="status"></span></div>
+    <div id="rsvpSum" style="margin-top:12px"></div>
+    <div id="rsvpList"></div>
+    <div class="row" style="margin-top:12px"><button class="ghost" id="rsvpApply">اعتمد عدد المؤكدين في الحسبة</button></div>
+    <div id="shareBox" class="hidden" style="margin-top:18px">
+      <h3>حصة كل أسرة</h3>
+      <p class="muted" id="shareNote"></p>
+      <div id="shareList"></div>
+      <div class="row" style="margin-top:10px"><button class="sm ghost" id="shareCopy">نسخ الحصص للواتساب</button><span class="muted" id="shareMsg" role="status"></span></div>
+    </div>
   </div>
 
   <div class="tabs" role="toolbar" id="tabs">
@@ -163,26 +181,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="row" style="margin-top:10px"><button class="ghost sm" id="copyBtn">نسخ قائمة المشتريات للواتساب</button><span class="muted" id="copyMsg" role="status"></span></div>
   <div id="list"></div>
 
-  <div class="card" id="rsvpCard">
-    <h3>تأكيد الحضور</h3>
-    <p class="muted">أرسلي هالرابط للمعازيم، وكل أسرة تكتب مين بيحضر منها.</p>
-    <div class="row"><button class="sm" id="rsvpCopy">نسخ رابط التأكيد</button><button class="sm ghost" id="rsvpInvite">نسخ دعوة للواتساب</button><span class="muted" id="rsvpMsg" role="status"></span></div>
-    <div id="rsvpSum" style="margin-top:12px"></div>
-    <div id="rsvpList"></div>
-    <div class="row" style="margin-top:12px"><button id="rsvpApply">اعتمد عدد المؤكدين في الحسبة</button></div>
-    <div id="shareBox" class="hidden" style="margin-top:18px">
-      <h3>حصة كل أسرة</h3>
-      <p class="muted" id="shareNote"></p>
-      <div id="shareList"></div>
-      <div class="row" style="margin-top:10px"><button class="sm ghost" id="shareCopy">نسخ الحصص للواتساب</button><span class="muted" id="shareMsg" role="status"></span></div>
-    </div>
-  </div>
-
   <div class="card" id="aiCard">
     <h3>وش المختلف في هالطلعة؟</h3>
     <p class="muted">اكتبي أي شي خاص، مثل: فيه أطفال رضع، الجو بارد، بنسبح، فيه كبار سن. ويقترح لكم بنود ناقصة.</p>
     <textarea id="aiText" maxlength="600" placeholder="فيه بزارين صغار والجو بارد بالليل"></textarea>
-    <div class="row" style="margin-top:10px"><button id="aiBtn">اقترح بنود</button><span class="msg" id="aiMsg" role="status"></span></div>
+    <div class="row" style="margin-top:10px"><button class="ghost" id="aiBtn">اقترح بنود</button><span class="msg" id="aiMsg" role="status"></span></div>
     <div id="aiList"></div>
   </div>
 
@@ -194,14 +197,14 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <label>الكمية<input id="a_qty" type="number" min="1" value="1"></label>
       <label>سعر الوحدة<input id="a_price" type="number" min="0" step="0.25" value="0"></label>
     </div>
-    <div class="row" style="margin-top:10px"><button id="addBtn">أضف</button><span class="msg" id="addMsg" role="status"></span></div>
+    <div class="row" style="margin-top:10px"><button class="ghost" id="addBtn">أضف</button><span class="msg" id="addMsg" role="status"></span></div>
   </div>
 
   <details class="card edit-only" id="editBox">
     <summary style="font-weight:700;cursor:pointer;min-height:28px">تعديل العدد والأسعار</summary>
     <p class="muted">إعادة الحساب تحدث كميات البنود الأساسية، وتحافظ على اللي انشرى.</p>
     <div class="grid" id="editGrid"></div>
-    <div class="row" style="margin-top:10px"><button id="recalcBtn">إعادة الحساب</button><span class="msg" id="recalcMsg" role="status"></span></div>
+    <div class="row" style="margin-top:10px"><button class="ghost" id="recalcBtn">إعادة الحساب</button><span class="msg" id="recalcMsg" role="status"></span></div>
   </details>
   <p class="muted" style="margin-top:24px">الأسعار تقديرية من متوسط السوق، وكميات الأغراض الصغيرة تقريبية وتتعدل.</p>
 </section>
@@ -220,7 +223,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <label>أطفال من ٥ لـ ٩ سنين<input id="r_kids" type="number" min="0" max="60" value="0"></label>
       <label>أطفال تحت ٥ سنين<input id="r_toddlers" type="number" min="0" max="60" value="0"></label>
     </div>
-    <div class="row" style="margin-top:14px"><button type="submit" id="r_btn">أكّد الحضور</button><span class="msg" id="r_msg" role="status"></span></div>
+    <div class="row" style="margin-top:14px"><button type="submit" class="primary" id="r_btn">أكّد الحضور</button><span class="msg" id="r_msg" role="status"></span></div>
   </form>
   <div class="card hidden" id="r_done"><h3>وصل تأكيدكم</h3><p id="r_doneTxt"></p><button class="ghost sm" id="r_edit">تعديل الرد</button></div>
 </section>
