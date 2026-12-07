@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بوسترات عزبة</title>
+<link rel="icon" href="brand/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Readex+Pro:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBF8F2,#15100B);--card:light-dark(#fff,#221911);--ink:light-dark(#20170D,#F1EADB);--mute:light-dark(#75685A,#B3A48C);--line:light-dark(#ECE4D4,#3A2C1F);--btn:light-dark(#492D1C,#D9B56A);--btnInk:light-dark(#FBF8F2,#20170D)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",Tahoma,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px max(4vw,14px) 60px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;align-items:start}
+h1{font-family:"Aref Ruqaa",serif;font-size:36px;margin:0 0 4px;line-height:1.2}
+.muted{color:var(--mute);font-size:14px}
+.stage{position:sticky;top:16px}
+canvas{width:100%;height:auto;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);background:#492D1C;display:block}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px;margin-top:12px}
+input,select,textarea{font:inherit;font-size:16px;padding:9px 11px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:110px;resize:vertical}
+input[type=range]{padding:0;min-height:32px}
+button,.btn{font:inherit;font-weight:600;min-height:52px;padding:12px 26px;border-radius:999px;border:0;background:var(--btn);color:var(--btnInk);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);min-height:44px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+:focus-visible{outline:3px solid #C6A055;outline-offset:2px}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="stage">
+    <canvas id="cv" width="1080" height="1350" aria-label="معاينة البوستر"></canvas>
+  </div>
+  <div>
+    <h1>بوسترات عزبة</h1>
+    <p class="muted">ارفعي صورة من طلعاتكم، واختاري البوستر، ويطلع لك بمقاس ٤:٥ جاهز للنشر بخط عزبة وألوانها.</p>
+    <div class="card">
+      <label>الصورة<input type="file" id="photo" accept="image/*"></label>
+      <label>مكان الصورة (فوق وتحت)<input type="range" id="posY" min="0" max="100" value="50"></label>
+      <label>البوستر<select id="preset"></select></label>
+      <label>النص (كل سطر لحاله، من ٢ لـ ٣ أسطر)<textarea id="text"></textarea></label>
+      <label>نص الزر<input id="btnText" maxlength="24"></label>
+      <div class="row"><button id="dl">نزّل البوستر</button><span class="muted" id="msg" role="status"></span></div>
+    </div>
+    <p class="muted">الصور بدون وجوه: أيادي أو ناس من ورا، زي قواعد الدليل.</p>
+  </div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PRESETS=[
+  {name:'١ · المنظم',text:'١٠٠ معزوم و٣ منظمين؟\nعزبة تحسب العشاء والضيافة\nوما ينقص شي يوم الطلعة',btn:'جربي عزبة'},
+  {name:'٢ · تأكيد الحضور',text:'حياكم الله\nأكدوا حضوركم برابط واحد\nوالعشاء ينطلب على عددكم',btn:'أكّد حضورك'},
+  {name:'٣ · قائمة المشتريات',text:'قائمة وحدة لكل المنظمين\nاللي ينشرى يتأشر عند الكل\nبدون رسايل ولا تكرار',btn:'جربي عزبة'},
+  {name:'٤ · عدالة القطية',text:'كل أسرة تدفع حصتها بالعدل\nالطفل نص نفر\nوتحت ٥ سنين ما ينحسب',btn:'جربي عزبة'}];
+$('preset').innerHTML=PRESETS.map((p,i)=>'<option value="'+i+'">'+p.name+'</option>').join('');
+const usePreset=i=>{$('text').value=PRESETS[i].text;$('btnText').value=PRESETS[i].btn;draw()};
+const cv=$('cv'),ctx=cv.getContext('2d'),W=1080,H=1350;
+let photo=null;const mark=new Image();mark.src='brand/mark.svg';mark.onload=()=>draw();
+
+function cover(img,posY){
+  const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;
+  ctx.drawImage(img,(W-w)/2,(H-h)*posY,w,h);
+}
+function fitFont(lines,size,family,maxW){
+  let f=size;
+  for(;f>40;f-=2){ctx.font='700 '+f+'px '+family;if(lines.every(l=>ctx.measureText(l).width<=maxW))break}
+  return f;
+}
+function draw(){
+  ctx.save();ctx.direction='rtl';
+  // photo or a plain bisht-brown ground
+  if(photo)cover(photo,$('posY').value/100);
+  else{ctx.fillStyle='#5A3A25';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(251,248,242,.5)';ctx.font='500 34px "Readex Pro"';ctx.textAlign='center';ctx.fillText('ارفعي صورة من طلعتكم',W/2,H/2+120)}
+  // brown gradient from the top for the headline, a soft shade at the bottom for logo and button
+  let g=ctx.createLinearGradient(0,0,0,H*0.62);g.addColorStop(0,'rgba(58,36,22,.94)');g.addColorStop(.55,'rgba(58,36,22,.55)');g.addColorStop(1,'rgba(58,36,22,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H*0.62);
+  g=ctx.createLinearGradient(0,H*0.74,0,H);g.addColorStop(0,'rgba(20,12,6,0)');g.addColorStop(1,'rgba(20,12,6,.55)');
+  ctx.fillStyle=g;ctx.fillRect(0,H*0.74,W,H*0.26);
+  // headline, top right
+  const lines=$('text').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,3);
+  const fam='"Aref Ruqaa", serif';const f=fitFont(lines,92,fam,W-160);
+  ctx.font='700 '+f+'px '+fam;ctx.textAlign='right';ctx.textBaseline='top';ctx.fillStyle='#FBF8F2';
+  ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=12;
+  lines.forEach((l,i)=>ctx.fillText(l,W-80,96+i*f*1.42));
+  ctx.shadowBlur=0;
+  // logo, bottom right: mark + word in zari gold
+  const ly=H-82;
+  if(mark.complete&&mark.naturalWidth)ctx.drawImage(mark,W-80-62,ly-31,62,62);
+  ctx.font='700 64px '+fam;ctx.textBaseline='middle';
+  const gw=ctx.measureText('عزبة').width;const gg=ctx.createLinearGradient(0,ly-32,0,ly+32);
+  gg.addColorStop(0,'#F1DFA8');gg.addColorStop(.55,'#C6A055');gg.addColorStop(1,'#A9813F');
+  ctx.fillStyle=gg;ctx.fillText('عزبة',W-80-62-14,ly+4);
+  // pill button, bottom left
+  const bt=$('btnText').value.trim();
+  if(bt){
+    ctx.font='600 36px "Readex Pro"';const tw=ctx.measureText(bt).width,bw=tw+76,bh=84,bx=70,by=ly-bh/2;
+    ctx.fillStyle='#C6A055';ctx.beginPath();ctx.roundRect(bx,by,bw,bh,bh/2);ctx.fill();
+    ctx.fillStyle='#20170D';ctx.textAlign='center';ctx.fillText(bt,bx+bw/2,ly+2);
+  }
+  ctx.restore();
+}
+$('photo').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{photo=img;draw()};img.onerror=()=>{$('msg').textContent='ما قدرت أفتح الصورة.'};img.src=URL.createObjectURL(f);
+});
+['posY','text','btnText'].forEach(id=>$(id).addEventListener('input',draw));
+$('preset').addEventListener('change',e=>usePreset(+e.target.value));
+$('dl').addEventListener('click',()=>{
+  try{cv.toBlob(b=>{if(!b){$('msg').textContent='ما قدرت أصدّر الصورة.';return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='azba-poster-'+(+$('preset').value+1)+'.png';document.body.appendChild(a);a.click();a.remove();$('msg').textContent='نزل البوستر.'},'image/png')}
+  catch(err){$('msg').textContent='ما قدرت أصدّر الصورة.'}
+});
+// draw once the brand fonts are ready, so the canvas does not fall back to a system font
+usePreset(0);
+Promise.all([document.fonts.load('700 64px "Aref Ruqaa"'),document.fonts.load('600 36px "Readex Pro"')]).then(draw,draw);
+}
+</script>
+</body>
+</html>
