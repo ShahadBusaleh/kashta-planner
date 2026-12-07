@@ -346,7 +346,7 @@ function buildItems(p){
   add('napkins','all','مستلزمات','مناديل (الذهبي)',Math.max(1,Math.ceil(totalHeads*10/2000)),'بكج (10 علب، كل علبة 200 منديل)',24);
   add('spare','all','أكل','صينية احتياط',1,'صينية',p.tray);totalTrays+=1;
   add('dates','all','ضيافة','تمر (أشرطة)',Math.ceil(totalTrays*4/100),'كرتون (100 شريط)',41.4);
-  if(p.grill){add('charcoal','all','شوي','فحم طبيعي',1,'كيس ٥ كجم',45);add('lighter','all','شوي','ولاعة',1,'حبة',AB);}
+  if(p.grill){add('charcoal','all','شوي','فحم طبيعي',1,'كيس 5 كجم',41);add('lighter','all','شوي','ولاعة',1,'حبة',AB);}
   // اللي يوفره الشاليه، يجي من البيت في البحر والبر
   const kind=p.kind||'chalet';
   if(kind==='chalet'){
@@ -359,13 +359,13 @@ function buildItems(p){
   if(kind==='sea'){
     add('umbrella','all','المكان','مظلات وكراسي',1,'طقم',0,'have');
     add('towels','all','مستلزمات','مناشف وملابس سباحة',1,'لكل أسرة',0,'have');
-    add('sunscreen','all','طوارئ','واقي شمس',2,'حبة',45);
+    add('sunscreen','all','طوارئ','واقي شمس',2,'حبة',49);
   }
   if(kind==='land'){
     add('tent','all','المكان','خيمة أو بيت شعر',1,'',0,'have');
     add('stove','all','المكان','دافور وغاز',1,'',0,'have');
     add('lights','all','المكان','كشافات وإضاءة',1,'طقم',0,'have');
-    add('firewood','all','المكان','حطب',2,'شدة',30);
+    add('firewood','all','المكان','حطب',2,'حزمة',28);
   }
   add('firstaid','all','طوارئ','إسعافات أولية',1,'شنطة',0,'have');
   add('chargers','all','طوارئ','شواحن وتوصيلة كهرباء',1,'',0,'have');
