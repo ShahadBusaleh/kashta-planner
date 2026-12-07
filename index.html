@@ -7,11 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#16110f);--card:light-dark(#fff,#211a17);--ink:light-dark(#1a1412,#f3ece4);--mute:light-dark(#6b5f57,#b4a79d);--line:light-dark(#e6ddd2,#3a302b);--red:light-dark(#b3261e,#e0574c);--saf:light-dark(#b97d0c,#e6ad3a);--char:light-dark(#2b2320,#d8cfc6);--ok:light-dark(#2f6b3a,#7ccf8a);--soft:light-dark(#f4ede4,#2a221e)}
+/* هوية عزبة من البشت الحساوي: بني البشت، زري ذهبي، كريمي، أسود الدقة */
+:root{color-scheme:light dark;--bg:light-dark(#EBE4D2,#20170D);--card:light-dark(#F6F2E8,#2C2015);--ink:light-dark(#20170D,#EBE4D2);--mute:light-dark(#6B5A48,#B8A88E);--line:light-dark(#D6CAB0,#4A3A2A);--red:light-dark(#492D1C,#C6A055);--btnInk:light-dark(#F6F2E8,#20170D);--saf:light-dark(#94693C,#E9D7AE);--char:light-dark(#20170D,#EBE4D2);--ok:light-dark(#4E6B33,#A9C27E);--soft:light-dark(#E3DAC4,#3A2B1D);--gold:#C6A055}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;line-height:1.15;margin:0;text-wrap:balance}
-.sadu{height:12px;background:repeating-linear-gradient(135deg,var(--red) 0 10px,var(--char) 10px 20px,var(--bg) 20px 24px)}
+/* شريط الزري: حافة البشت بلمعة الذهب ونقشة مقطعة */
+.sadu{height:14px;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(32,23,13,.35) 6px 8px),linear-gradient(180deg,#94693C,#E9D7AE 45%,#C6A055 60%,#94693C);border-bottom:3px solid #492D1C}
 .wrap{max-width:900px;margin:0 auto;padding:20px max(4vw,14px) 60px}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
 .muted{color:var(--mute);font-size:14px}
@@ -21,7 +24,7 @@ input,select,textarea{font:inherit;font-size:16px;padding:9px 11px;min-height:44
 input[type=number],input[inputmode=numeric]{direction:ltr;text-align:right}
 textarea{min-height:80px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
-button{font:inherit;font-weight:700;min-height:44px;padding:9px 18px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}
+button{font:inherit;font-weight:700;min-height:44px;padding:9px 18px;border-radius:10px;border:0;background:var(--red);color:var(--btnInk);cursor:pointer}
 button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 button.sm{min-height:36px;padding:5px 12px;font-size:14px}
 button:disabled{opacity:.5;cursor:default}
