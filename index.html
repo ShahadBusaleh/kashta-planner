@@ -123,7 +123,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <h3>الطلعة</h3>
       <div class="grid" style="margin-top:10px">
         <label>اسم الطلعة<input id="f_name" maxlength="80" placeholder="شاليه الجمعة"></label>
-        <label>النوع<select id="f_kind"><option value="chalet">شاليه</option><option disabled>بحر (قريبًا)</option><option disabled>بر (قريبًا)</option></select></label>
+        <label>النوع<select id="f_kind"><option value="chalet">شاليه</option><option value="sea">بحر</option><option value="land">بر</option></select></label>
       </div>
     </div>
     <div class="card">
@@ -148,7 +148,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
         <label>سعر كرتون الغازيات<input id="f_pprice" type="number" min="0" step="0.25" value="40"></label>
         <label>حلا وورق عنب للرجال<input id="f_hospM" type="number" min="0" value="225"></label>
         <label>حلا وورق عنب للنساء<input id="f_hospW" type="number" min="0" value="225"></label>
-        <label>إيجار الشاليه<input id="f_rent" type="number" min="0" value="0"></label>
+        <label>إيجار المكان (لو فيه)<input id="f_rent" type="number" min="0" value="0"></label>
         <label>عدد الدافعين<input id="f_payers" type="number" min="1" value="10"></label>
       </div>
       <div class="row" style="margin-top:12px">
@@ -264,6 +264,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="qbig" id="r_amt"></div>
     <p class="muted" id="r_amtNote"></p>
     <div id="r_payInfo"></div>
+    <label id="r_amtBox" style="margin-top:12px;max-width:220px">المبلغ اللي حوّلتوه<input id="r_amtIn" type="number" min="0" step="5" inputmode="decimal"></label>
+    <p class="muted" id="r_amtHint" style="margin:6px 0 0">تقدرون تحوّلون أكثر من حصتكم لو حبيتوا تساهمون في الطلعة.</p>
     <div class="row" style="margin-top:12px"><button class="primary" id="r_claim">حوّلنا</button><span class="msg" id="r_payMsg" role="status"></span></div>
   </div>
 </section>
@@ -345,8 +347,26 @@ function buildItems(p){
   add('spare','all','أكل','صينية احتياط',1,'صينية',p.tray);totalTrays+=1;
   add('dates','all','ضيافة','تمر (أشرطة)',Math.ceil(totalTrays*4/100),'كرتون (100 شريط)',41.4);
   if(p.grill){add('charcoal','all','شوي','فحم طبيعي',1,'كيس ٥ كجم',45);add('lighter','all','شوي','ولاعة',1,'حبة',AB);}
-  add('fridge','all','المكان','ثلاجة',1,'',0,'venue');
-  add('kitchen','all','المكان','مطبخ وغاز',1,'',0,'venue');
+  // اللي يوفره الشاليه، يجي من البيت في البحر والبر
+  const kind=p.kind||'chalet';
+  if(kind==='chalet'){
+    add('fridge','all','المكان','ثلاجة',1,'',0,'venue');
+    add('kitchen','all','المكان','مطبخ وغاز',1,'',0,'venue');
+  }else{
+    add('cooler','all','المكان','كولر (ثلاجة متنقلة)',2,'حبة',0,'have');
+    add('mats','all','المكان',kind==='land'?'فرشات وجلسات':'فرشات وحصير',1,'طقم',0,'have');
+  }
+  if(kind==='sea'){
+    add('umbrella','all','المكان','مظلات وكراسي',1,'طقم',0,'have');
+    add('towels','all','مستلزمات','مناشف وملابس سباحة',1,'لكل أسرة',0,'have');
+    add('sunscreen','all','طوارئ','واقي شمس',2,'حبة',45);
+  }
+  if(kind==='land'){
+    add('tent','all','المكان','خيمة أو بيت شعر',1,'',0,'have');
+    add('stove','all','المكان','دافور وغاز',1,'',0,'have');
+    add('lights','all','المكان','كشافات وإضاءة',1,'طقم',0,'have');
+    add('firewood','all','المكان','حطب',2,'شدة',30);
+  }
   add('firstaid','all','طوارئ','إسعافات أولية',1,'شنطة',0,'have');
   add('chargers','all','طوارئ','شواحن وتوصيلة كهرباء',1,'',0,'have');
   return out;
@@ -363,12 +383,12 @@ function validParams(p){
 /* ---------- new outing ---------- */
 $('newForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const p={men:num('f_men'),boys:num('f_boys'),women:num('f_women'),helpers:num('f_helpers'),kids:num('f_kids'),toddlers:num('f_toddlers'),tray:num('f_tray'),wsize:num('f_wsize'),wprice:num('f_wprice'),psize:num('f_psize'),pprice:num('f_pprice'),hospM:num('f_hospM'),hospW:num('f_hospW'),rent:num('f_rent'),payers:Math.max(1,num('f_payers',1)),fruit:$('f_fruit').checked,grill:$('f_grill').checked};
+  const p={kind:$('f_kind').value,men:num('f_men'),boys:num('f_boys'),women:num('f_women'),helpers:num('f_helpers'),kids:num('f_kids'),toddlers:num('f_toddlers'),tray:num('f_tray'),wsize:num('f_wsize'),wprice:num('f_wprice'),psize:num('f_psize'),pprice:num('f_pprice'),hospM:num('f_hospM'),hospW:num('f_hospW'),rent:num('f_rent'),payers:Math.max(1,num('f_payers',1)),fruit:$('f_fruit').checked,grill:$('f_grill').checked};
   const bad=validParams(p);if(bad){$('newMsg').textContent=bad;return}
   const pin=$('f_pin').value.trim();if(!/^\d{4}$/.test(pin)){$('newMsg').textContent=ERR.pin_format;return}
   $('createBtn').disabled=true;$('newMsg').textContent='';
   try{
-    const token=await rpc('create_outing',{p_name:$('f_name').value.trim()||'طلعة العايلة',p_kind:'chalet',p_pin:pin,p_params:p,p_items:buildItems(p).concat(PLAN_EXTRAS.map(toItem))});
+    const token=await rpc('create_outing',{p_name:$('f_name').value.trim()||'طلعة العايلة',p_kind:p.kind,p_pin:pin,p_params:p,p_items:buildItems(p).concat(PLAN_EXTRAS.map(toItem))});
     savePin(token,pin);location.search='?t='+encodeURIComponent(token);
   }catch(err){$('newMsg').textContent=errText(err);$('createBtn').disabled=false}
 });
@@ -389,11 +409,11 @@ $('planBtn').addEventListener('click',async()=>{
     const j=await r.json();if(!r.ok)throw new Error(j.error||'ai');
     const pl=j.plan||{};
     for(const k of ['men','boys','women','helpers','kids','toddlers'])$('f_'+k).value=pl[k]||0;
-    $('f_grill').checked=!!pl.grill;$('f_fruit').checked=!!pl.fruit;
+    $('f_grill').checked=!!pl.grill;$('f_fruit').checked=!!pl.fruit;if(pl.kind)$('f_kind').value=pl.kind;
     if(pl.name&&!$('f_name').value.trim())$('f_name').value=pl.name;
     PLAN_EXTRAS=j.items||[];renderPlan(j.notes||'');
-    $('planMsg').textContent='عبّيت العدد والخيارات. راجعيها وأكملي الأسعار والرقم السري.';
-  }catch(err){$('planMsg').textContent='التخطيط ما يشتغل الحين، عبي العدد بنفسك.'}
+    $('planMsg').textContent='عبّيت نوع الطلعة والعدد والخيارات. راجعيها وأكملي الأسعار والرقم السري.';
+  }catch(err){$('planMsg').textContent=String(err.message)==='busy'?'استخدمتي المساعد كثير الساعة هذي، عبي العدد بنفسك.':'التخطيط ما يشتغل الحين، عبي العدد بنفسك.'}
   $('planBtn').disabled=false;
 });
 
@@ -439,7 +459,7 @@ function render(){
   document.title=O.name+' · عزبة';
   const p=O.params||{};
   $('o_name').textContent=O.name;
-  $('o_sub').textContent='شاليه · رجال '+((p.men||0)+(p.boys||0))+' · نساء وأطفال '+((p.women||0)+(p.helpers||0)+(p.kids||0))+(p.toddlers?' · تحت ٥ سنين '+p.toddlers:'');
+  $('o_sub').textContent=({chalet:'شاليه',sea:'بحر',land:'بر'}[p.kind||O.kind]||'شاليه')+' · رجال '+((p.men||0)+(p.boys||0))+' · نساء وأطفال '+((p.women||0)+(p.helpers||0)+(p.kids||0))+(p.toddlers?' · تحت ٥ سنين '+p.toddlers:'');
   const live=O.items.filter(i=>+i.qty>0);
   const buy=live.filter(i=>i.status==='buy');
   const rent=+p.rent||0;
@@ -653,7 +673,8 @@ function renderShares(list){
   }else $('qSum').innerHTML='';
   $('shareList').innerHTML=SHARES.map((x,i)=>{
     const st=PAY[x.id]||{};
-    const chip=!ed?'':st.paid?'<span class="chip ok">دفعوا ✓</span>':st.claimed?'<span class="chip">يقولون حوّلوا</span>':'';
+    const extra=st.paid&&+st.amount>x.amt;
+    const chip=!ed?'':st.paid?'<span class="chip ok">دفعوا'+(extra?' '+sar(st.amount):'')+' ✓</span>'+(extra?'<span class="chip">ساهموا بزيادة</span>':''):st.claimed?'<span class="chip">يقولون حوّلوا'+(st.claimedAmount?' '+sar(st.claimedAmount):'')+'</span>':'';
     const btn=!ed?'':'<button class="sm '+(st.paid?'ghost':'')+'" data-pay="'+i+'">'+(st.paid?'تراجع':'دفعوا')+'</button>';
     return '<div class="sug"><div><b>'+esc(x.name)+'</b>'+chip+'</div><div class="row" style="gap:10px"><b style="white-space:nowrap">'+sar(x.amt)+'</b>'+btn+'</div></div>';
   }).join('')+'<div class="sug"><span class="muted">المجموع</span><b style="white-space:nowrap">'+sar(due)+'</b></div>';
@@ -663,7 +684,8 @@ function renderShares(list){
 $('shareList').addEventListener('click',e=>{
   const b=e.target.closest('button[data-pay]');if(!b)return;const x=SHARES[+b.dataset.pay];if(!x)return;
   needPin(async()=>{const now=!(PAY[x.id]&&PAY[x.id].paid);b.disabled=true;
-    try{await rpc('set_paid',{p_token:token,p_pin:pin,p_id:x.id,p_paid:now,p_amount:x.amt});await load(true)}catch(err){alertMsg('shareMsg',errText(err))}});
+    const st=PAY[x.id]||{};const amt=st.claimed&&+st.claimedAmount>0?+st.claimedAmount:x.amt;
+    try{await rpc('set_paid',{p_token:token,p_pin:pin,p_id:x.id,p_paid:now,p_amount:amt});await load(true)}catch(err){alertMsg('shareMsg',errText(err))}});
 });
 $('paySave').addEventListener('click',()=>needPin(async()=>{
   try{await rpc('set_extra',{p_token:token,p_pin:pin,p_fields:{payInfo:$('payInfo').value.trim()}});alertMsg('shareMsg','انحفظت بيانات التحويل.');await load(true)}catch(err){alertMsg('shareMsg',errText(err))}}));
@@ -710,14 +732,19 @@ function renderMyPay(){
   $('r_amtNote').textContent=c.same?'محسوبة على عدد المؤكدين.':'تقديرية، وتتأكد لما يعتمد المنظم عدد المؤكدين.';
   const pi=(RD.params||{}).payInfo;
   $('r_payInfo').innerHTML=pi?'<div class="muted" style="margin-top:6px">التحويل على:</div><div class="payinfo">'+esc(pi)+'</div>':'<p class="muted">بيانات التحويل توصلكم من المنظم.</p>';
-  const b=$('r_claim');
-  if(ME.paid){b.textContent='وصل تحويلكم ✓';b.disabled=true;b.classList.add('ghost')}
-  else if(ME.claimed){b.textContent='بانتظار تأكيد المنظم · تراجع';b.disabled=false;b.classList.add('ghost')}
+  const b=$('r_claim');const open=!ME.paid&&!ME.claimed;
+  $('r_amtBox').classList.toggle('hidden',!open);$('r_amtHint').classList.toggle('hidden',!open);
+  if(open&&document.activeElement!==$('r_amtIn'))$('r_amtIn').value=mine.amt;
+  const sent=+(ME.paid?ME.paidAmount:ME.claimedAmount)||0;
+  if(ME.paid){b.textContent='وصل تحويلكم'+(sent?' '+sar(sent):'')+' ✓';b.disabled=true;b.classList.add('ghost')}
+  else if(ME.claimed){b.textContent='بلّغتوا بتحويل'+(sent?' '+sar(sent):'')+' · تراجع';b.disabled=false;b.classList.add('ghost')}
   else{b.textContent='حوّلنا';b.disabled=false;b.classList.remove('ghost')}
 }
 $('r_claim').addEventListener('click',async()=>{
-  if(!ME||ME.paid)return;const v=!ME.claimed;$('r_claim').disabled=true;
-  try{const r=await rpc('claim_paid',{p_token:token,p_edit_key:myKey(),p_claimed:v});if(r==='ok'){ME.claimed=v;alertMsg('r_payMsg',v?'وصل خبر التحويل للمنظم.':'')}}
+  if(!ME||ME.paid)return;const v=!ME.claimed;const amt=Math.max(0,parseFloat($('r_amtIn').value)||0);
+  if(v&&!amt){$('r_payMsg').textContent='اكتبوا المبلغ اللي حوّلتوه.';return}
+  $('r_claim').disabled=true;
+  try{const r=await rpc('claim_paid',{p_token:token,p_edit_key:myKey(),p_claimed:v,p_amount:v?amt:null});if(r==='ok'){ME.claimed=v;ME.claimedAmount=v?amt:null;alertMsg('r_payMsg',v?'وصل خبر التحويل للمنظم.':'')}}
   catch(err){$('r_payMsg').textContent=errText(err)}
   renderMyPay();
 });
